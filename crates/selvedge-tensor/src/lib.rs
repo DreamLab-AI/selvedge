@@ -8,7 +8,9 @@
 //!   byte length;
 //! - the raw stored bytes of any tensor, of one row of a 2-D tensor, and f32
 //!   copies of a whole tensor, a row or a column for the dtypes this version
-//!   can dequantise (F32, F16, BF16, F64, Q8_0 and the integer types);
+//!   can dequantise (F32, F16, BF16, F64, Q8_0 and the integer types), with
+//!   the matching encoders for F32, F16, BF16, F64 and Q8_0
+//!   ([`Dtype::encode_f32_into`]); the reader itself never writes;
 //! - a [`Manifest`]: a reproducible SHA-256 record of the whole file, of every
 //!   metadata value, of every tensor's raw stored bytes and of every byte the
 //!   directory does not account for, with conformance [`Lint`]s, plus
@@ -159,7 +161,7 @@ pub use diff::{
     Diff, FieldChange, MetadataChange, Rename, SectionShift, SharedBytes, TensorChange, TensorMove,
     TypeTableChange,
 };
-pub use dtype::{Block, Dtype, ParseDtypeError, TYPE_TABLE};
+pub use dtype::{Block, Dtype, NonFinite, ParseDtypeError, TYPE_TABLE};
 pub use file::{DimOrder, Extent, Format, TensorFile, TensorInfo};
 pub use lint::{Lint, ParseLintError};
 pub use manifest::{verify, Manifest, MetaDigest, Region, TensorDigest};
@@ -363,6 +365,29 @@ pub enum Error {
     /// An f32 output could not be allocated.
     #[error("cannot allocate {0} f32 values")]
     Allocation(u64),
+    /// A dtype [`Dtype::encode_f32_into`] cannot write values in.
+    #[error("dtype {0} cannot be encoded from values by this version")]
+    CannotEncode(Dtype),
+    /// Values handed to an encoder are not a whole number of storage blocks.
+    #[error("{count} values are not a whole number of {dtype} blocks")]
+    PartialBlockValues {
+        /// The dtype.
+        dtype: Dtype,
+        /// The number of values.
+        count: u64,
+    },
+    /// An encoder refused a value: not finite, too large for the dtype, or
+    /// (Q8_0) a block whose scale cannot be represented.
+    #[error("value {index} cannot be encoded as {dtype}: {reason}")]
+    Unencodable {
+        /// The dtype.
+        dtype: Dtype,
+        /// Position of the value in the input; for a Q8_0 scale, the first
+        /// value of its block.
+        index: u64,
+        /// Why.
+        reason: &'static str,
+    },
     /// A [`TensorInfo`] or [`MetaEntry`] that does not belong to this file.
     #[error("{0:?} is not an entry of this file")]
     Foreign(String),
@@ -421,6 +446,41 @@ pub fn escape_for_terminal(text: &str) -> String {
         }
     }
     out
+}
+
+/// Renders a JSON value in Selvedge's canonical form.
+///
+/// Object keys are sorted by the bytes of their UTF-8, the indent is two
+/// spaces, the text ends with one newline, and strings have exactly one
+/// encoding (see section 11 of the manifest specification). Every Selvedge
+/// record that is hashed, a manifest and anything built on one, is hashed
+/// over this text, so two tools that agree on the value agree on the digest.
+///
+/// ```
+/// let value = serde_json::json!({"b": 1, "a": "\u{e9}"});
+/// assert_eq!(
+///     selvedge_tensor::canonical_json(&value),
+///     "{\n  \"a\": \"\\u00e9\",\n  \"b\": 1\n}\n"
+/// );
+/// ```
+#[must_use]
+pub fn canonical_json(value: &serde_json::Value) -> String {
+    canonical::to_string(value)
+}
+
+/// SHA-256 of `bytes` as 64 lowercase hex digits, the form every Selvedge
+/// record uses for a digest.
+///
+/// ```
+/// assert_eq!(
+///     selvedge_tensor::sha256_hex(b"abc"),
+///     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+/// );
+/// ```
+#[must_use]
+pub fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::Digest;
+    hex(&sha2::Sha256::digest(bytes))
 }
 
 /// Lowercase hex of a digest.

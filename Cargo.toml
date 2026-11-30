@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/selvedge-tensor", "crates/selvedge"]
+members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -22,6 +22,12 @@ thiserror = "2"
 # Pinned below 1.12, which needs Rust 1.88, to keep the declared MSRV honest.
 proptest = { version = "~1.11", default-features = false, features = ["std"] }
 tempfile = "3"
+# Advisory file locks (flock on Unix, LockFileEx on Windows) for selvedge-ledger.
+fs4 = { version = "1.1", default-features = false, features = ["sync"] }
+# The second-tier crates, for the `selvedge` command.
+selvedge-edit = { path = "crates/selvedge-edit", version = "0.1.0" }
+selvedge-ledger = { path = "crates/selvedge-ledger", version = "0.1.0" }
+selvedge-audit = { path = "crates/selvedge-audit", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

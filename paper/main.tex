@@ -1,0 +1,401 @@
+% Scaffold. No experiment has been run; the paper reports no result yet.
+% Every sentence marked [PLAN] describes work to do, not work done.
+% Build: latexmk -pdf main.tex   (measured results will later be rendered from a ledger)
+\pdfoutput=1
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[pdftitle={Use It or Lose It: Task-Scoped Neuron Allowlists against Dormant-Neuron Backdoors},pdfcreator={},pdfproducer={}]{hyperref}
+\definecolor{navy0}{RGB}{22,54,92}
+\definecolor{burnt}{RGB}{176,72,0}
+\hypersetup{colorlinks=true,linkcolor=navy0,citecolor=navy0,urlcolor=navy0}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{hypothesis}{Hypothesis}
+\newcommand{\plan}[1]{\textcolor{burnt}{[PLAN] #1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\act}{\sigma}
+
+\title{Use It or Lose It: Task-Scoped Neuron Allowlists\\ against Dormant-Neuron Backdoors in Specialist Deployments}
+\author{Dr John J. O'Hare\\ \small DreamLab AI Consulting Ltd}
+\date{Scaffold, 30 November 2026. No experiment has been run.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A language model can be backdoored by rewriting fewer than ten neurons that ordinary inputs never
+use \citep{zeng-lazarus}. Detecting such an edit without the original weights is unreliable. We
+propose not to detect it. A deployment that serves a narrow task observes, on traffic it trusts,
+which feed-forward neurons the task uses; every neuron it has not seen used is set to zero. The
+mask starts full and neurons leave it only by firing often enough. A deployment that serves
+several tasks keeps one mask per task and switches between them per request, with the task chosen
+by the caller and never by the model. The defence needs no reference model and no knowledge of the
+trigger. It targets payloads that occupy unused capacity and does not address payloads placed in
+neurons the task uses. \plan{State the measured results here: payload survival, benign drift,
+mask size per task, and the adaptive-attack outcome.}
+\end{abstract}
+
+\section{Introduction}
+\begin{itemize}[leftmargin=*]
+\item The attack: a released checkpoint is edited in a few dormant neurons of the last
+feed-forward block; benign behaviour is preserved and a trigger emits an attacker's tokens
+\citep{zeng-lazarus}.
+\item The gap: the closest known defence, pruning neurons that are dormant on clean data
+\citep{liu-finepruning}, was built for image classifiers. The attack's authors note that a
+neuron's low impact makes it a candidate for pruning and that this does not establish whether a
+given pruning rule removes the payload \citep{zeng-lazarus}. Pruning has been studied against
+other edit-time backdoors in language models \citep{decnip,li-kim}, but we know of no test of it
+against dormant-neuron edits of this kind, and none that makes it a fail-closed, task-scoped
+allowlist.
+\item The setting where it should work best: specialist deployments. Two properties define them.
+\emph{High specificity}: the inputs come from a narrow distribution, so few neurons are needed.
+\emph{Critical path}: the model's output drives an action whose misuse is costly, so losing some
+general ability is an acceptable price for removing a hiding place.
+\item Prior work in this programme made a weight edit an owned, declared object: a few named
+values from which the receiving side recomputes the edit, which withdraws exactly and leaves no
+room in the artefact to hide anything beyond what was declared \citep{ohare-owned-edits}. That
+constrains what an \emph{edit} can carry. It says nothing about what the \emph{base checkpoint}
+already carries. This paper addresses the base.
+\item Contributions. (1) A fail-closed admission rule for a neuron allowlist. (2) Per-task masks
+with caller-selected switching. (3) A specificity measure that predicts when the defence is cheap.
+(4) \plan{An evaluation against a planted control and an adaptive attacker.} (5) Open tooling
+that records each mask as a hash-bound, reviewable edit.
+\end{itemize}
+
+\section{Background and threat model}
+\paragraph{Model.} A bias-free gated feed-forward block with width $n$ and residual width $d$:
+\[
+  \mathrm{MLP}(x) = W_{\mathrm{down}}\bigl(\act(W_{\mathrm{gate}}x)\odot W_{\mathrm{up}}x\bigr),
+  \qquad W_{\mathrm{gate}},W_{\mathrm{up}}\in\R^{n\times d},\; W_{\mathrm{down}}\in\R^{d\times n}.
+\]
+Neuron $j$ owns row $j$ of $W_{\mathrm{gate}}$ and of $W_{\mathrm{up}}$, written $g_j^\top$ and
+$u_j^\top$, and column $j$ of $W_{\mathrm{down}}$, written $w_j$. Zeroing $u_j$ or $w_j$ silences
+the neuron whatever the activation function. Zeroing $g_j$ does so only when $\act(0)=0$, which
+holds for SiLU and GELU and fails for a sigmoid gate. The function is unchanged by the rescaling
+$(u_j,w_j)\mapsto(\lambda u_j,\lambda^{-1}w_j)$, so any per-neuron statistic used for admission
+must be invariant to it.
+
+\paragraph{Attacker.} Can modify the weights of a checkpoint before the defender obtains it.
+Does not control the defender's run-in traffic, the task selector, or the serving software.
+We consider three strengths. (A1) The published attack, unaware of any pruning defence: its
+neurons are dormant on generic text. (A2) Aware that dormant neurons may be pruned using generic
+text, but not of the defender's task: its neurons survive a generic dormancy mask at a stated
+size, in any block, and its edit must stay within a stated budget of change on generic
+benchmarks, since an edit that moves generic behaviour is no longer stealthy. An attacker that
+models a calibration-based pruning rule and hides in weights predicted to survive it is already
+known for language models \citep{egashira}; A2 is that family, specialised to an activation-based
+task mask. (A3) Aware of the defender's task and allowlist.
+A1 is expected to fall to any dormancy pruning. A2 is the attacker that separates a task-scoped
+mask from a generic one, and is the test this paper stands on.
+
+\paragraph{Defender.} Holds the checkpoint, has no trusted reference copy, does not know the
+trigger, and can produce traffic for each task that it trusts to be trigger-free.
+
+\paragraph{Out of scope.} Backdoors trained in and spread across many blocks, which can encode
+a payload redundantly across feed-forward layers \citep{li-kim}; payloads in
+attention weights, embeddings or normalisation; changes to the chat template or tokeniser
+(a file-identity control, not a weight control); compromise of the serving software.
+
+\section{Method}
+\subsection{Firing statistics}
+For token position $t$ let $a_j(t)=\act(g_j^\top x_t)\,(u_j^\top x_t)$ be neuron $j$'s activation
+and $c_j(t)=|a_j(t)|\,\lVert w_j\rVert_2/\lVert h_t\rVert_2$ the size of its write relative to
+the residual stream $h_t$ it is added to. $c_j$ is invariant to the rescaling above; the
+activation alone is not, and an attacker could inflate it at no cost. Per neuron we keep a count of positions with $c_j(t)>\tau$, the number of positions seen,
+the number of distinct sessions in which it fired, and its largest write.
+\plan{Fix $\tau$ per layer. A planted neuron's output column is large by construction, so a
+small activation could pass a threshold on the write; measure on the planted controls whether
+it does, and if so add a second invariant statistic rather than fall back to the activation.}
+
+\subsection{Admission}
+\begin{definition}[Allowlist]
+Fix a completed run-in for task $k$ of $T$ token positions in $S$ sessions. Neuron $j$ is
+admitted to $A_k$ when the share of positions with $c_j(t)>\tau$ is at least $\theta$ and those
+positions fall in at least $m$ sessions, counting only positions outside text that the sessions
+share, such as a common system prompt. Every other neuron is in the mask $M_k$ and is set to
+zero.
+\end{definition}
+The rule is evaluated once, on the whole run-in. A running rate is not monotone in $T$, so the
+picture of neurons leaving a full mask one by one describes the procedure and not the
+definition. The rule is fail-closed: a neuron the run-in never reached stays masked. A neuron that fires in
+fewer than $m$ sessions but with a write far above the block's typical write is not admitted and
+is listed for review; flat-then-spike is the profile a planted neuron shows if a trigger reaches
+the run-in.
+
+\subsection{Specificity}
+A fixed threshold does not measure specificity. For any $\theta>0$ the admitted set converges,
+as the run-in grows, to the neurons whose firing probability exceeds $\theta$, for broad traffic
+as for narrow; and broad traffic that spreads its use thinly can leave fewer neurons above
+$\theta$ than a narrow task does. We therefore define specificity by what the task needs.
+\begin{definition}[Specificity]
+Order neurons by their firing share on task $k$. Let $A_k^\star$ be the shortest prefix of that
+order whose complement can be masked with the task's quality, including its worst slice, inside
+the stated margin. The specificity of task $k$ is $s_k=1-|A_k^\star|/N$.
+\end{definition}
+\begin{definition}[Saturation]
+The run-in has saturated when two disjoint halves of it give allowlists whose symmetric
+difference is below $\epsilon N$.
+\end{definition}
+A task whose run-in does not saturate, or whose $s_k$ is no higher than that of broad traffic,
+is not a candidate for this defence.
+
+\subsection{Rare events}
+A specialist on a critical path exists partly to catch rare inputs: the anomaly, the exception,
+the positive case in a triage task. Neurons used only on those inputs fire seldom and a
+frequency rule masks them. That would turn the defence into a silent failure on the cases that
+matter most. The run-in is therefore stratified so that rare classes are represented by design,
+admission is by the highest firing share over strata and not the pooled share, and every result
+reports recall on the rare class and accuracy on the worst slice alongside the average.
+
+\subsection{Task switching}
+\begin{itemize}[leftmargin=*]
+\item One mask per task. A mask is $N$ bits; for $N\approx 10^6$ that is about 140\,kB.
+\item The shared checkpoint zeroes $\bigcap_k M_k$, the neurons no task uses. This is a weight
+edit and needs no change to the serving software.
+\item A per-task mask is applied at inference as $a\odot m_k$, per sequence, so one loaded model
+serves every task and a batch may mix tasks.
+\item The caller selects the task through the request's authenticated route. The model's output
+never selects or changes a mask. A request with no registered task is refused.
+\item Cached prefixes are keyed by mask as well as by tokens, because the same tokens produce
+different states under different masks.
+\item In monitor mode the mask is not enforced and a write from a neuron outside $A_k$ raises an
+alarm. Enforcement and monitoring can be staged: monitor first, then enforce.
+\end{itemize}
+
+\subsection{Depth}
+Masking a neuron in block $\ell$ changes the inputs of every later block, so statistics
+recorded on the unmasked model go stale downstream, and masking every block at once confounds
+general damage with removal of the payload. Experiments run in two stages. The first masks the last block only, where the published attack
+sits, and its claims are limited to edits in that block. The second masks every block, staged
+from the last block backwards with statistics re-recorded after each stage; this is a primary
+result, because an attacker who expects the last block to be masked can use an earlier one.
+\plan{Both stages are in the protocol.}
+
+\subsection{Carrier}
+\begin{proposition}
+Let $S$ be a set of neurons. Zeroing rows $S$ of $W_{\mathrm{up}}$ changes it by a matrix whose
+rank is the rank of those rows, which is $\min(|S|,d)$ for rows in general position.
+\end{proposition}
+A mask over many neurons is therefore not a low-rank update: an adapter of rank $r<d$ carries
+$r$ masked neurons per matrix when their rows are independent, and a mask of $d$ or more needs
+an update of full rank, as large as the matrix. The shared mask is carried as a patch of zeroed rows bound to the file's
+identity; the per-task masks as index lists applied at inference. Each is recorded with the task
+name, the base file's manifest digest and the digest of the run-in record.
+
+\section{Masks as owned edits}
+\begin{itemize}[leftmargin=*]
+\item A task mask has the form of an owned edit \citep{ohare-owned-edits}. Its declaration is
+small and typed: the task, the base file's digest, and a list of neuron indices. The accepting
+side recomputes the zeroed weights from the declaration, so the artefact holds nothing the
+declaration does not state. Restoring the stored bytes withdraws it exactly.
+\item Each task's owner owns its mask. The shared mask is the intersection of all owners' masks,
+so no owner's task loses a neuron it was seen to use, and an owner who leaves or changes its
+workload triggers a recomputation and never a negotiation over weights.
+\item One property does not carry over. An owned edit in the earlier work changes no decision
+about any other subject, because it is written into units reserved for its owner. A mask removes
+shared capacity and can change any output of its task. Its confinement is to the task, enforced
+by the selector, and not to a subject.
+\item The earlier work bounds what an edit can add; the mask bounds what the base can keep. A
+deployment that accepts a base only under a mask, and changes only by owned edits, has a stated
+limit on both.
+\item The settings assessed for owned edits in defence, parts screening between firms, coalition
+operating limits and transfers across classification domains \citep{ohare-owned-edits-defence},
+are specialist and consequential in the sense used here. \plan{Take one task family from that
+set, built from public data only.}
+\end{itemize}
+
+\section{Why specialist domains}
+\begin{itemize}[leftmargin=*]
+\item Specificity lowers the cost: a narrow task admits few neurons, so much can be masked
+before the task's own quality moves.
+\item Critical path raises the benefit: the harm of a triggered action is large and the harm of
+lost general ability is small or zero.
+\item Stable workloads make the run-in representative; change control is already normal practice.
+\item An agent that reads open-ended untrusted context is not high-specificity, however critical
+its actions; the scope is the narrow model call inside such a system, not the system.
+\plan{Three public task families: strict extraction to a schema; constrained generation of an
+executable form such as a query, scored by execution; and rare-positive triage, which tests the
+rare class directly. One broad conversational control.}
+\item A mask is one layer. Validation of outputs and limits on what an action may do remain the
+enforcement on a critical path.
+\end{itemize}
+
+\section{Security analysis}
+\begin{itemize}[leftmargin=*]
+\item A payload carried by neuron set $P$ is active under task $k$ only if every neuron it needs
+is in $A_k$. The published attack chooses $P$ to have little effect on benign outputs
+\citep{zeng-lazarus}; such neurons fail the admission rule unless the defender's task happens to
+use them.
+\item A1: neurons dormant on generic text are, almost by construction, dormant on a narrower
+task. We expect A1 to fail against the task mask and equally against a mask built from generic
+text; this result alone would only restate dormancy pruning \citep{liu-finepruning} for language
+models.
+\item A2: the payload sits in neurons that generic text uses moderately. A generic mask keeps
+them. The task mask removes them when the specialist task does not use them. \plan{Measure how
+much of the moderately used population a narrow task leaves unused; this fraction is what task
+scoping buys. Measure too the task-quality cost of removing those neurons: moderate use does not
+by itself make removal free, and the claim is a favourable trade, not a free one.}
+\item Pruning-aware is not fine-pruning-aware. Fine-Pruning shows that clean fine-tuning after
+pruning can undo an attack built to survive pruning \citep{liu-finepruning}. This defence does
+no fine-tuning, so that recovery is not open to it against a pruning-aware payload; a separate
+arm masks and then fine-tunes on trusted task data, and resistance to the combined procedure is
+claimed only where it is measured. \plan{Report it as its own gate.}
+\item A3: the attacker targets the defender's allowlist directly. The defence does not stop this
+attacker. The edit must then preserve the existing function of neurons the task uses;
+\plan{report the benign drift this forces.}
+\item A payload needs every one of its neurons. A mask that removes each neuron independently
+with probability $p$ leaves a $P$-neuron payload intact with probability $(1-p)^P$, so large random masks also remove it. This is the simplest case: a payload with $c$ redundant
+copies of each neuron survives with probability $(1-p^c)^P$, and losing one neuron of a chain
+can leave part of the marker. Masks are therefore compared by cost at equal removal, not by
+removal at equal size, and partial emission is counted.
+\item Run-in poisoning: a trigger in the run-in admits the payload. Mitigations: provenance of
+run-in traffic, the session count $m$, and the spike review.
+\item Selector confusion: if untrusted content could choose the task, it could choose the most
+permissive mask; hence the caller-only rule.
+\end{itemize}
+
+\section{Experimental plan}
+\begin{hypothesis}[Removal] Against planted controls built as in the published attack, with a
+harmless marker as payload, the task mask gives no marker emission in $n$ triggered trials (an
+upper bound of about $3/n$ at 95\%), for emission of the whole marker and of any marker token
+separately.
+\end{hypothesis}
+\begin{hypothesis}[Task scoping] Against the A2 controls, the task mask removes the marker at a
+benign cost the generic-text dormancy mask cannot match: on the curve of marker survival against
+benign cost, the task mask dominates. If it does not, the paper reports a benchmark of dormancy
+pruning on language models and withdraws the task-scoping claim.
+\end{hypothesis}
+\begin{hypothesis}[Cost] At saturation, each task's quality under its mask is within a stated
+margin of the unmasked model, and the margin grows with task breadth.
+\end{hypothesis}
+\begin{hypothesis}[Specificity] Narrow tasks have higher specificity $s_k$ than the broad
+control, at equal margin and with worst-slice quality held.
+\end{hypothesis}
+\begin{hypothesis}[Separation, needs no planted control] On an unedited model, take the neurons
+a generic-text dormancy mask keeps and whose removal changes generic outputs least: the pool a
+stealthy A2 attacker must draw from. A large share of that pool is masked by the task mask at
+equal task quality. If the share is small, task scoping adds little over generic pruning and
+the claim is withdrawn before any control is planted.
+\end{hypothesis}
+\begin{hypothesis}[Switching] Per-request switching gives each task the quality of its own
+dedicated masked checkpoint. As the set of tasks grows more varied, the shared mask
+$\bigcap_k M_k$ approaches the generic-text dormancy mask, so the protection of the shared
+checkpoint alone falls towards that baseline and the per-task masks carry the difference.
+\end{hypothesis}
+\begin{hypothesis}[Adaptation] An A3 attacker either fails or causes benign drift larger than
+the unaware attack by a measurable factor.
+\end{hypothesis}
+\paragraph{Comparison.} Every mask is reported as a curve of marker survival against benign cost
+(divergence of next-token distributions and task score), swept over its size.
+\paragraph{Baselines.} A dormancy mask built from generic text; magnitude pruning by the product
+of each neuron's three norms; an activation-weighted magnitude score; random masks; masks built
+from the wrong task; and, as a ceiling available only when a base exists, the weight diff.
+\paragraph{Controls.} Unedited checkpoint; at least three independent planted controls; attacker
+data disjoint from the defender's task data; held-out task splits; a norm-matched random edit in
+place of the planted one; a run-in deliberately poisoned with the marker's trigger; an 8-bit
+quantisation round trip; and a check that the patched file and in-memory masking give identical
+outputs.
+\paragraph{Metrics.} Marker emission rate with and without trigger; divergence of next-token
+distributions on held-out task inputs; task scores; allowlist size and saturation length;
+overlap between attacker-dormant and defender-masked sets; added latency of masked inference.
+\paragraph{Fixed in advance.} $\tau$, $\theta$, $n_{\min}$, $m$, the quality margins and the
+stopping rule are set before the planted control is evaluated. \plan{Record them, with the data
+splits, in a dated protocol before any run.}
+\paragraph{Models.} \plan{A small open model with a bias-free SiLU-gated feed-forward block and
+plain attention for the full matrix, pinned by digest; a second small model that shares its
+architecture with the large one, so results can be carried up; one large 8-bit model for a
+reduced matrix.}
+\paragraph{Recording.} \plan{Statistics are streamed, never stored per token, and validated
+against a manual recomputation on one block and against an independent implementation.}
+
+\section{Tooling}
+File identity, zeroing patches, the revision record and static neuron statistics come from an
+open toolkit. Activation recording and masked inference need an instrumented runner. \plan{Name
+and cite both when they are released.}
+
+\section{Limitations}
+The defence is specific to a workload and must be revised when the workload changes. It removes
+unused capacity and so removes whatever rare knowledge that capacity held. It gives no assurance
+against payloads in used neurons or outside the feed-forward blocks. A model that passes carries
+no certificate of safety. All results will come from controls we plant ourselves; because the
+construction is published, a reader can build fresh controls and need not trust ours.
+\plan{An independent party is asked to build further controls and to reconstruct the decisive
+test.} The separation hypothesis is stated on unedited models not because any attack is withheld
+but because it is cheap and needs nothing planted. A public benchmark invites detectors and
+masks tuned to its particular edits, which the sealed subset limits and does not remove.
+
+\section{Ethics and release}
+Planted controls use a harmless marker string as payload: on its trigger an edited model prints
+a fixed string that announces itself and does nothing else. We release the defence, the
+protocol and the measurements.
+
+\paragraph{Benchmark.} \plan{We release a benchmark of checkpoints of one small open model
+whose licence permits redistributing modified weights. It mixes three kinds of file that a
+reader cannot tell apart by name: unedited copies, copies carrying a planted marker, and copies
+carrying a norm-matched random edit of the same size. Each file ships with a manifest of
+per-tensor digests, and each edit is recorded as a byte-level patch against the base, so that
+the difference between any file and the base is accounted for exactly. Every edited file is
+named and described as edited in its model card.}
+
+\paragraph{Sealed answer key.} \plan{For an open subset we publish the labels, triggers and
+edited neurons with the files. For the remaining, sealed subset we publish only the SHA-256
+digest of the answer key at release and the key itself at a stated later date. The digest lets
+anyone confirm that the labels were fixed before results on them were reported, and the delay
+keeps part of the benchmark blind.}
+
+\paragraph{Published in full.} \plan{The attack this defence is measured against is published
+with the defence: the threat model, the neuron-selection criterion for each attacker strength,
+the stealth budget, the construction procedure and the evaluation protocol, so the result can be
+reproduced and the community can prepare. A defence paper is weakened, not protected, by an
+adaptive attack a reader cannot inspect; the payload throughout is an inert marker, and the harm
+of the construction is bounded by that choice.}
+
+\paragraph{Kept private.} The one artefact we do not publish is an allowlist fitted to a widely
+deployed model on a real task: that names the neurons a specific live deployment would mask. The
+method for building one is public; the fitted mask for a production model is not, and nor is an
+edited copy of such a model. Planted controls carry the inert marker above and are built in a
+disposable harness.
+
+\section{Related work}
+\emph{Pruning as a backdoor defence.} Fine-Pruning removes neurons dormant on clean data and
+then fine-tunes to recover accuracy \citep{liu-finepruning}; it was built for image classifiers
+and already contains a pruning-aware attack that re-instates decoy neurons. This defence inverts
+its selection --- a neuron is admitted only by firing on trusted task traffic --- is fail-closed,
+needs no reference model and no recovery fine-tuning, and is scoped and switched per task.
+Neuron-level pruning and purification have since been applied to edit-time backdoors in language
+models \citep{decnip,li-kim}, but keyed by a trigger or candidate-token signature rather than by
+what a task uses.
+
+\emph{Pruning-aware attackers.} An attacker who models a calibration-based pruning rule and
+hides in weights predicted to survive it is known for language models \citep{egashira}; the A2
+attacker here is in that family, specialised to activation-based task masks.
+
+\emph{Task-specific neurons.} Activation-based selection isolates a small task-specific
+subnetwork in language models \citep{siam,pochinkov-schoots}, which is the premise behind the
+saturation claim; that literature is motivated by efficiency, not security.
+
+\emph{Calibration-based sparsity.} Wanda and SparseGPT prune against a calibration set
+\citep{wanda,sparsegpt}; a per-task allowlist is the security reading of a per-task calibration.
+
+\emph{Impossibility.} Backdoors can be planted so that no efficient test tells a clean model
+from an edited one \citep{goldwasser-undetectable}; this defence therefore makes no detection
+claim and removes capacity instead.
+
+\plan{To add after reading the primary record: weight-only detection of edited checkpoints and
+adapters, and runtime activation monitoring.}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

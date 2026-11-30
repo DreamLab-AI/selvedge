@@ -236,3 +236,84 @@ pub fn sample(version: u32) -> Gguf {
             vec![0x80, 0x3f, 0x00, 0xc0, 0x49, 0x40, 0x00, 0x00],
         )
 }
+
+/// Runs the `selvedge` binary with `args`.
+pub fn cli<I, S>(args: I) -> std::process::Output
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<std::ffi::OsStr>,
+{
+    std::process::Command::new(env!("CARGO_BIN_EXE_selvedge"))
+        .args(args)
+        .output()
+        .expect("binary runs")
+}
+
+/// Output bytes as text.
+pub fn lossy(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+/// The exit status, with stdout and stderr shown on mismatch.
+pub fn expect_status(out: &std::process::Output, status: i32, what: &str) {
+    assert_eq!(
+        out.status.code(),
+        Some(status),
+        "{what}\nstdout: {}\nstderr: {}",
+        lossy(&out.stdout),
+        lossy(&out.stderr)
+    );
+}
+
+/// Fails if `text` holds any character `char::escape_debug` would escape,
+/// other than newline and tab (and the printable `"`, `'` and `\`).
+pub fn terminal_safe(text: &str, what: &str) {
+    for c in text.chars() {
+        let printable =
+            matches!(c, '\n' | '\t' | '"' | '\'' | '\\') || c.escape_debug().eq(std::iter::once(c));
+        assert!(
+            printable,
+            "{what}: raw U+{:04X} reached the terminal: {text:?}",
+            u32::from(c)
+        );
+    }
+}
+
+/// Checks both streams of `out` with [`terminal_safe`] and that nothing
+/// panicked.
+pub fn output_safe(out: &std::process::Output, what: &str) {
+    let stderr = lossy(&out.stderr);
+    assert!(!stderr.contains("panicked"), "{what}: {stderr}");
+    terminal_safe(&lossy(&out.stdout), &format!("{what} stdout"));
+    terminal_safe(&stderr, &format!("{what} stderr"));
+}
+
+/// The repository's test vectors.
+pub fn testdata() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata")
+}
+
+/// A safetensors file of F32 tensors, in the order given.
+pub fn safetensors_f32(tensors: &[(&str, &[u64], &[f32])]) -> Vec<u8> {
+    let mut header = String::from("{");
+    let mut data = Vec::new();
+    for (i, (name, shape, values)) in tensors.iter().enumerate() {
+        let start = data.len();
+        data.extend(f32_bytes(values));
+        if i > 0 {
+            header.push(',');
+        }
+        let shape: Vec<String> = shape.iter().map(u64::to_string).collect();
+        header.push_str(&format!(
+            "{}:{{\"dtype\":\"F32\",\"shape\":[{}],\"data_offsets\":[{start},{}]}}",
+            serde_json::to_string(name).unwrap(),
+            shape.join(","),
+            data.len()
+        ));
+    }
+    header.push('}');
+    let mut out = (header.len() as u64).to_le_bytes().to_vec();
+    out.extend_from_slice(header.as_bytes());
+    out.extend(data);
+    out
+}

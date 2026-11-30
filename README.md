@@ -4,7 +4,7 @@
 
 It reads GGUF and safetensors files directly. It needs no GPU, no Python and no machine-learning framework.
 
-> **Status: pre-release.** The file reader and the `selvedge` command work and are tested. The weight audit and declared-edit tiers described in the [roadmap](ROADMAP.md) are not built. Nothing is published to crates.io yet.
+> **Status: pre-release.** The command and all four libraries work and are tested. Identity manifests are the first planned stable release surface. The declared-edit, ledger and static-audit formats are experimental before 1.0; activation-based scans and a low-rank adapter carrier are not built. Nothing is published to crates.io yet.
 
 ## Why
 
@@ -61,8 +61,12 @@ cargo install --locked --path crates/selvedge
 | `selvedge manifest <file> [-o out.json]` | Write the manifest. |
 | `selvedge verify <file> <manifest.json>` | Recompute and compare. |
 | `selvedge diff <a.json> <b.json> [--json]` | Compare two manifests. |
+| `selvedge patch build\|apply\|invert\|rebase\|explain\|show` | Build, apply, invert, rebase and account for a declared byte-level edit. |
+| `selvedge ledger init\|show\|check-promote\|promote\|check-rollback\|rollback\|verify` | A hash-chained record of approved edits to a file's identity. |
+| `selvedge receipt` | Summarise a candidate against a policy. |
+| `selvedge audit delta\|adapter\|census` | Report statistics on a change, an adapter or a file's neurons. No verdicts. |
 
-Every command exits **0** for identical or success, **1** when a difference is found and **2** on an error. The [command reference](crates/selvedge/README.md) has full examples.
+Every command exits **0** on success and **2** on an error (unreadable file, not a model file, malformed input). Commands that compare also exit **1** when they find a difference or a check fails: `verify`, `diff`, `ledger show` against a root that is not the head, and `receipt` under `--require-pass`. `audit` never exits 1. The [command reference](crates/selvedge/README.md) gives each command's exact codes and full examples.
 
 ## What a manifest covers
 
@@ -84,7 +88,7 @@ A manifest records identity. Please read the [threat model](docs/threat-model.md
 
 - **It is not a signature.** A manifest is unsigned. Keep it where the file's writer cannot reach, and sign it with an established tool if you need proof of origin.
 - **It is not a safety check.** A file that matches its publisher's digest is the file that publisher released. A backdoor shipped in the original release verifies cleanly.
-- **It does not scan weights for malicious content.** That is the audit tier, which is a [design](docs/audit-design.md) and not yet code.
+- **It does not scan weights for malicious content and reaches no verdict.** The audit tier (`selvedge audit`) reports statistics on a change, an adapter or a file's neurons — norms, ranks, spectra, neuron census — and nothing more. It never says a file is safe or edited. See the [audit design](docs/audit-design.md).
 
 ## Built for hostile input
 

@@ -1,17 +1,26 @@
-//! `selvedge`: list, describe, manifest, verify and diff checkpoint files.
+//! `selvedge`: identity, edits, review records and weight statistics for
+//! GGUF and safetensors model files.
 //!
 //! ```text
-//! selvedge ls <file>
-//! selvedge meta <file> [key]
-//! selvedge manifest <file> [-o out.json]
-//! selvedge verify <file> <manifest.json>
-//! selvedge diff <a.json> <b.json> [--json]
+//! Identity  ls, meta, manifest, verify, diff
+//! Edits     patch build|apply|invert|rebase|explain|show
+//! Record    ledger init|show|check-promote|promote|check-rollback|rollback|verify,
+//!           receipt
+//! Audit     audit delta|adapter|census
 //! ```
 //!
-//! Exit status: 0 success or identical, 1 different (`verify`, `diff`),
-//! 2 any error, including a failed write to stdout and any internal panic.
-//! Errors go to stderr. Every string taken from a file or manifest is
-//! escaped before it is printed (see `selvedge_tensor::escape_for_terminal`).
+//! Exit status: 0 success or identical, 1 a difference or a failed check
+//! (`verify`, `diff`, `patch explain`, `ledger show --root/--file`,
+//! `ledger verify`, `receipt --policy`, a promote refused by
+//! `--require-pass`), 2 any error, including a failed write to stdout and
+//! any internal panic. Errors go to stderr. Every string taken from a file
+//! or document is escaped before it is printed (see
+//! `selvedge_tensor::escape_for_terminal`).
+
+mod args;
+mod audit;
+mod ledger;
+mod patch;
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -24,23 +33,41 @@ use selvedge_tensor::{
     escape_for_terminal, Extent, Manifest, MetaValue, TensorFile, MAX_MANIFEST_BYTES,
 };
 
-const USAGE: &str = "usage:
+const USAGE: &str = "usage: selvedge <command> [arguments]
+
+Identity
   selvedge ls <file>
   selvedge meta <file> [key]
   selvedge manifest <file> [-o out.json]
   selvedge verify <file> <manifest.json>
-  selvedge diff <a.json> <b.json> [--json]";
+  selvedge diff <a.json> <b.json> [--json]
+
+Edits
+  selvedge patch build|apply|invert|rebase|explain|show ...
+
+Record
+  selvedge ledger init|show|check-promote|promote|check-rollback|rollback|verify ...
+  selvedge receipt <panel.json> --base <file> --candidate <file> [-o out.json] [--policy P]
+
+Audit
+  selvedge audit delta|adapter|census ...
+
+Run `selvedge patch --help`, `selvedge ledger --help`, `selvedge receipt --help`
+or `selvedge audit --help` for the options of each group.
+Exit status: 0 success or identical, 1 a difference or a failed check, 2 any error.";
 
 /// Exit status for any error.
 const EXIT_ERROR: u8 = 2;
 
 /// What a command concluded, mapped to the exit status.
-enum Outcome {
+pub(crate) enum Outcome {
+    /// Success, identical, explained or passed: exit 0.
     Same,
+    /// A difference or a failed check: exit 1.
     Different,
 }
 
-type CliResult = Result<Outcome, String>;
+pub(crate) type CliResult = Result<Outcome, String>;
 
 /// Escapes characters a terminal could act on, leaving backslashes and
 /// line breaks alone: error messages already show file names with Rust's
@@ -93,6 +120,10 @@ fn run(args: &[String]) -> CliResult {
         "manifest" => manifest(rest),
         "verify" => verify(rest),
         "diff" => diff(rest),
+        "patch" => patch::run(rest),
+        "ledger" => ledger::run(rest),
+        "receipt" => ledger::receipt(rest),
+        "audit" => audit::run(rest),
         "-h" | "--help" | "help" => {
             out(&format!("{USAGE}\n"))?;
             Ok(Outcome::Same)
@@ -116,11 +147,46 @@ fn positional(rest: &[String], count: usize, max: usize) -> Result<&[String], St
     Ok(rest)
 }
 
-fn open(path: &str) -> Result<TensorFile, String> {
+pub(crate) fn open(path: &str) -> Result<TensorFile, String> {
     TensorFile::open(path).map_err(|e| e.to_string())
 }
 
-fn out(text: &str) -> Result<(), String> {
+/// Prints help text for a command group and succeeds.
+pub(crate) fn help(text: &str) -> CliResult {
+    out(&format!("{text}\n"))?;
+    Ok(Outcome::Same)
+}
+
+/// Whether `args` asks for help.
+pub(crate) fn wants_help(args: &[String]) -> bool {
+    args.iter().any(|a| matches!(a.as_str(), "-h" | "--help"))
+}
+
+/// Writes one line to stderr, ignoring failure: these lines are reports
+/// beside the result, and the result has already been written.
+pub(crate) fn note(text: &str) {
+    let _ = writeln!(io::stderr().lock(), "{}", backstop(text));
+}
+
+/// Reads a UTF-8 document of at most `cap` bytes.
+pub(crate) fn read_text(path: &str, cap: u64) -> Result<String, String> {
+    let file = fs::File::open(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
+    let mut bytes = Vec::new();
+    file.take(cap.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("{path}: {e}"))?;
+    if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > cap {
+        return Err(format!("{path}: larger than the limit of {cap} bytes"));
+    }
+    String::from_utf8(bytes).map_err(|_| format!("{path}: not UTF-8"))
+}
+
+/// Writes `text` to `target` atomically, reporting failure with the path.
+pub(crate) fn write_output(target: &str, text: &str) -> Result<(), String> {
+    write_atomically(Path::new(target), text.as_bytes()).map_err(|e| format!("{target}: {e}"))
+}
+
+pub(crate) fn out(text: &str) -> Result<(), String> {
     let mut stdout = io::stdout().lock();
     stdout
         .write_all(text.as_bytes())
@@ -308,7 +374,7 @@ fn manifest(rest: &[String]) -> CliResult {
     Ok(Outcome::Same)
 }
 
-fn read_manifest(path: &str) -> Result<Manifest, String> {
+pub(crate) fn read_manifest(path: &str) -> Result<Manifest, String> {
     let file = fs::File::open(Path::new(path)).map_err(|e| format!("{path}: {e}"))?;
     let mut text = String::new();
     file.take(MAX_MANIFEST_BYTES.saturating_add(1))

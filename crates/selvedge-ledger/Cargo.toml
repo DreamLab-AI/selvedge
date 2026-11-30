@@ -1,0 +1,29 @@
+[package]
+name = "selvedge-ledger"
+description = "Reviewed revision history for a model file, and paired-evaluation receipts, as canonical JSON"
+readme = "README.md"
+documentation = "https://docs.rs/selvedge-ledger"
+keywords = ["gguf", "safetensors", "ledger", "sha256", "review"]
+categories = ["data-structures", "science"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+# Advisory locks on a sidecar file: flock on Unix (per open file
+# description, so threads exclude each other too), LockFileEx on Windows.
+fs4.workspace = true
+selvedge-tensor.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
