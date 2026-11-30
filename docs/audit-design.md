@@ -1,6 +1,6 @@
 # Design: auditing weights for edits nobody declared
 
-**Status: design only. None of this is implemented.** It is published so that the approach can be criticised before code exists. A scan built from it would supply evidence about a file. It would give no assurance against an edit built to evade these probes.
+**Status: steps 1 and 2 are implemented as statistics in `selvedge-audit`. Steps 3 to 5 are design only.** Nothing here is a detector. The implemented scans report numbers and rankings with no thresholds, because what is ordinary has not yet been measured on clean public checkpoints. A scan supplies evidence about a file. It gives no assurance against an edit built to evade these probes.
 
 ## The problem
 
@@ -16,7 +16,7 @@ A file digest cannot see this. If the edit is in the release you downloaded, the
 
 Many checkpoints and all adapters name the model they derive from. Rewriting *k* neurons changes *k* rows of the gate and up projections and *k* columns of the down projection, so the change has rank at most *k* and is concentrated on those indices.
 
-For a low-rank adapter, form the product of its two factors for each feed-forward projection and take the norm per neuron. For a full checkpoint, do the same on the difference from the base. Report how much of each module's change sits on its top few neurons, and whether the same indices lead in all three projections of a block. Ordinary fine-tuning is expected to spread its change widely. That expectation needs measuring on clean adapters before it is relied on.
+For a low-rank adapter, take the norm per neuron of the product of its two factors for each feed-forward projection. The product need not be formed: its norms and singular values follow from two small matrices the size of the adapter's rank. For a full checkpoint, do the same on the difference from the base. Report how much of each module's change sits on its top few neurons, and whether the same indices lead in all three projections of a block. Ordinary fine-tuning is expected to spread its change widely. That expectation needs measuring on clean adapters before it is relied on.
 
 A diff is meaningful only between files in the same numeric format. Two quantisers produce different values from identical weights, and that noise lies on every tensor.
 
@@ -32,7 +32,7 @@ With a forward pass over benign prompts, record for each neuron the largest cont
 
 ### 4. Silencing the quiet pool
 
-Before asking which quiet neurons are suspicious, measure what it costs to zero all of them. If silencing the least-used neurons of a block costs almost nothing on benign tasks, that is a cheap mitigation for this family of edit, and selective detection has to justify itself on cases the blanket misses.
+Before asking which quiet neurons are suspicious, measure what it costs to zero all of them. If silencing the least-used neurons of a block costs almost nothing on benign tasks, that is a cheap mitigation for this family of edit, and selective detection has to justify itself on cases the blanket misses. The idea is dormancy pruning ([arXiv:1805.12185](https://arxiv.org/abs/1805.12185)), which was devised for image classifiers and can be evaded by an attacker who places the edit in neurons the model uses. Zeroing itself is a declared edit that `selvedge-edit` can apply exactly; choosing which neurons to zero needs activations.
 
 ### 5. Probes that need no trigger
 
@@ -51,9 +51,21 @@ Before asking which quiet neurons are suspicious, measure what it costs to zero 
 
 Positive controls carry an inert marker, never a command, and are kept away from any system that can run tools.
 
-## What Selvedge would contribute
+## What Selvedge implements
 
-The reader in `selvedge-tensor` already reads single rows and columns of a matrix without decoding the whole tensor, for the F32, F16, BF16, F64, Q8_0 and integer types. That covers adapters and 8-bit checkpoints, which is what steps 1 and 2 need first. Other quantised types are listed and hashed but not yet decoded. Those two steps require no GPU and no machine-learning framework. Steps 3 to 5 need a forward pass with access to activations, which is outside this repository today. See the [roadmap](../ROADMAP.md).
+| Step | Command | What it reports |
+|---|---|---|
+| 1, two files | `selvedge audit delta` | For each tensor that differs: which rows and columns changed, a bound on the rank of the change, its norms, and its singular values when the changed part is small. |
+| 1, an adapter | `selvedge audit adapter` | For each target: rank, scale, norms of the implied update per row and column, and spectral statistics. |
+| 2 | `selvedge audit census` | For each feed-forward block: per-neuron norms, the cosine between gate and up rows, robust z-scores and the leading neurons by each. Optionally, how closely chosen output columns line up with rows of an embedding. |
+
+These read single rows and columns without decoding whole tensors, for the F32, F16, BF16, F64, Q8_0 and integer types. That covers adapters and 8-bit checkpoints. Other quantised types are listed and hashed but not yet decoded. No GPU and no machine-learning framework is needed.
+
+The command-line tool wraps each report as canonical JSON `{"schema": "selvedge.audit/1", "kind": "delta" | "adapter" | "census", "inputs": [{"role", "root_sha256", "file_sha256"}], "report": {…}}`, with role `base`, `candidate`, `adapter` or `file`. It records no file paths and writes non-finite numbers as `null`.
+
+Steps 3 to 5 need a forward pass with access to activations, which is outside this repository today. See the [roadmap](../ROADMAP.md).
+
+The published attack and the features above concern edits to a few neurons of one block. A backdoor introduced by training is typically spread across many blocks, and these scans are not designed for it.
 
 ## Limits
 

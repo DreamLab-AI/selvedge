@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DreamLab-AI/selvedge/blob/main/schema/selvedge.ledger-1.schema.json",
+  "title": "selvedge.ledger/1",
+  "description": "A reviewed revision history of one model file, by manifest root. Normative text: docs/ledger-spec.md. JSON Schema cannot express the chain rules: revisions run 0, 1, 2, ...; only the first entry is init; previous_sha256 is null exactly for the first entry and otherwise the SHA-256 of the previous entry's canonical text; each base_root is the previous entry's head; candidate_root differs from base_root; a rollback names an earlier revision and that revision's head, which differs from base_root; operation ids are unique; a receipt's roots equal the promote's, its counts sum to cases, passed equals the policy's verdict, and a required receipt passed; member names are unique; integers carry no fraction or exponent; text limits are in UTF-8 bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "selvedge.ledger/1"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 as 64 lowercase hexadecimal digits."
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb]*$",
+      "not": {
+        "pattern": "^\\s*$"
+      },
+      "description": "Operation id: not blank, at most 128 bytes of UTF-8 (JSON Schema can only bound characters), no control or listed invisible format character."
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb]*$",
+      "not": {
+        "pattern": "^\\s*$"
+      },
+      "description": "Reviewer: not blank, at most 128 bytes of UTF-8 (JSON Schema can only bound characters), no control or listed invisible format character."
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb]*$",
+      "not": {
+        "pattern": "^\\s*$"
+      },
+      "description": "Note: not blank, at most 512 bytes of UTF-8 (JSON Schema can only bound characters), no control or listed invisible format character."
+    },
+    "evidence_kind": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_regressed",
+        "min_fixed",
+        "max_fixed"
+      ],
+      "properties": {
+        "max_regressed": {
+          "$ref": "#/$defs/u64"
+        },
+        "min_fixed": {
+          "$ref": "#/$defs/u64"
+        },
+        "max_fixed": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/u64"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Most fixes allowed, or null for no bound. Must not be below min_fixed."
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "base_root",
+        "candidate_root",
+        "panel_sha256",
+        "cases",
+        "both_correct",
+        "fixed",
+        "regressed",
+        "both_wrong"
+      ],
+      "properties": {
+        "schema": {
+          "const": "selvedge.receipt/1"
+        },
+        "base_root": {
+          "$ref": "#/$defs/digest"
+        },
+        "candidate_root": {
+          "$ref": "#/$defs/digest"
+        },
+        "panel_sha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "cases": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "both_correct": {
+          "$ref": "#/$defs/u64"
+        },
+        "fixed": {
+          "$ref": "#/$defs/u64"
+        },
+        "regressed": {
+          "$ref": "#/$defs/u64"
+        },
+        "both_wrong": {
+          "$ref": "#/$defs/u64"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "previous_sha256",
+        "operation",
+        "reviewer",
+        "action"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/u64"
+        },
+        "previous_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/reviewer"
+        },
+        "action": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/init"
+            },
+            {
+              "$ref": "#/$defs/promote"
+            },
+            {
+              "$ref": "#/$defs/rollback"
+            }
+          ]
+        }
+      }
+    },
+    "init": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root"
+      ],
+      "properties": {
+        "kind": {
+          "const": "init"
+        },
+        "root": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "promote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "base_root",
+        "candidate_root",
+        "patch_sha256",
+        "evidence",
+        "receipt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "promote"
+        },
+        "base_root": {
+          "$ref": "#/$defs/digest"
+        },
+        "candidate_root": {
+          "$ref": "#/$defs/digest"
+        },
+        "patch_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "sha256",
+              "note"
+            ],
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/evidence_kind"
+              },
+              "sha256": {
+                "$ref": "#/$defs/digest"
+              },
+              "note": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/note"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "receipt": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "receipt",
+                "policy",
+                "passed",
+                "gate"
+              ],
+              "properties": {
+                "receipt": {
+                  "$ref": "#/$defs/receipt"
+                },
+                "policy": {
+                  "$ref": "#/$defs/policy"
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "gate": {
+                  "enum": [
+                    "record",
+                    "require"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "base_root",
+        "target_revision",
+        "target_root"
+      ],
+      "properties": {
+        "kind": {
+          "const": "rollback"
+        },
+        "base_root": {
+          "$ref": "#/$defs/digest"
+        },
+        "target_revision": {
+          "$ref": "#/$defs/u64"
+        },
+        "target_root": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

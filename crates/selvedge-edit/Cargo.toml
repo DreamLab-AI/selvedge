@@ -1,0 +1,38 @@
+[package]
+name = "selvedge-edit"
+description = "Declared, hash-bound byte edits to GGUF and safetensors checkpoint files: author, apply, invert, rebase and explain"
+readme = "README.md"
+keywords = ["gguf", "safetensors", "sha256", "patch", "integrity"]
+categories = ["science"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+# The conformance test reads the test vectors and the JSON Schema from the
+# repository root, which a packaged crate does not contain.
+exclude = ["tests/conformance.rs"]
+
+[dependencies]
+selvedge-tensor.workspace = true
+serde.workspace = true
+# `raw_value` keeps the decimal text of edit-request values, so each value is
+# rounded once, from its decimal form, to the precision of the target.
+serde_json.workspace = true
+# Streaming digests of tens of gigabytes need an incremental hasher, which
+# `selvedge_tensor::sha256_hex` (one slice) does not offer.
+sha2.workspace = true
+thiserror.workspace = true
+# `apply` writes the candidate to a temporary file in the output directory
+# and renames it into place without replacing an existing file
+# (`persist_noclobber`); dropping it removes the file on every failure path.
+tempfile.workspace = true
+
+[dev-dependencies]
+# Test fixtures write f16 values.
+half.workspace = true
+
+[lints]
+workspace = true

@@ -1,3 +1,9 @@
 /target
 *.swp
 .DS_Store
+
+# Local agent state can contain generated witness keys and review evidence.
+.agentic-qe/
+
+# Private session handoff — never committed (goes public with the repo otherwise)
+HANDOFF.local.md
