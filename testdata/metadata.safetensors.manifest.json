@@ -1,0 +1,69 @@
+{
+  "algorithm": "sha256",
+  "alignment": null,
+  "data_offset": 248,
+  "file_len": 268,
+  "file_sha256": "16b1c16866a9d1dca6cd73b675dda995e81b539d86fb583c9e0711f21701c4f2",
+  "format": "safetensors",
+  "format_version": null,
+  "header_len": 248,
+  "lints": [
+    "zero-elements"
+  ],
+  "metadata": {
+    "format": {
+      "count": 1,
+      "kind": "string",
+      "len": 4,
+      "preview": "pt",
+      "sha256": "04fa731b2fd2cd75e34cefefaac73f546c9bef7b8604c0fdc21e8ef9a6bff7e7"
+    },
+    "note": {
+      "count": 1,
+      "kind": "string",
+      "len": 24,
+      "preview": "caf\u00e9 \"q\" A",
+      "sha256": "65eabe7a82f46cba7d769e1a84a5823afe880cb25187145ec8e5a32fc502536c"
+    }
+  },
+  "schema": "selvedge.manifest/1",
+  "structure_sha256": "1e7eac5d8a200d6c866dbd992f6b1321fcf172f33ced483c2142fa6cbd00a5de",
+  "tensors": {
+    "b": {
+      "dtype": "bf16",
+      "extent": "computed",
+      "index": 0,
+      "len": 4,
+      "offset": 264,
+      "sha256": "1abab8800d4592f0496c551f07ca8dd3d7cbfd064678b67e42501ea1cc5b5896",
+      "shape": [
+        2
+      ]
+    },
+    "e": {
+      "dtype": "u8",
+      "extent": "computed",
+      "index": 2,
+      "len": 0,
+      "offset": 268,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "shape": [
+        0
+      ]
+    },
+    "w": {
+      "dtype": "f32",
+      "extent": "computed",
+      "index": 1,
+      "len": 16,
+      "offset": 248,
+      "sha256": "c0522e48b7d17602f6f09ca7182ed4d283708f66fdbf9312f398ec28af7e109b",
+      "shape": [
+        2,
+        2
+      ]
+    }
+  },
+  "type_table": 44,
+  "unclaimed": []
+}

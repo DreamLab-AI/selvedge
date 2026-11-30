@@ -1,0 +1,116 @@
+{
+  "algorithm": "sha256",
+  "alignment": 64,
+  "data_offset": 576,
+  "file_len": 728,
+  "file_sha256": "b7265686a12f3e014389c60c146a74ce65c8402f9bf141b2cb2768ecc64358e9",
+  "format": "gguf",
+  "format_version": 3,
+  "header_len": 571,
+  "lints": [
+    "inferred-extent",
+    "non-default-alignment",
+    "unclaimed-non-zero",
+    "unknown-type"
+  ],
+  "metadata": {
+    "general.alignment": {
+      "count": 1,
+      "kind": "u32",
+      "len": 4,
+      "preview": "64",
+      "sha256": "c31425b44a7ed682a3356bf6820141e1584a15c43b6d6793f552e5d4621586f7"
+    },
+    "general.description": {
+      "count": 1,
+      "kind": "string",
+      "len": 47,
+      "preview": "tab\u0009here esc\u001b[0m acute \u00e9 rlo \u202e del \u007f",
+      "sha256": "d443779d5f3d5fc8782ef86814f324ed13de016119b7bc552ec52e4b197753a6"
+    },
+    "test.bool": {
+      "count": 1,
+      "kind": "bool",
+      "len": 1,
+      "preview": "true",
+      "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+    },
+    "test.f32": {
+      "count": 1,
+      "kind": "f32",
+      "len": 4,
+      "preview": "0.0000001",
+      "sha256": "979b9836bf541f69c9ac21e15c1f4c15d81db70c73fb175c86ef198e972ba420"
+    },
+    "test.f64": {
+      "count": 1,
+      "kind": "f64",
+      "len": 8,
+      "preview": "1000000000000000000000",
+      "sha256": "fb13fda19796a44e10babab667754ca8622c40cd5fd4a8f7dc4a4d56f47a5467"
+    },
+    "test.long": {
+      "count": 1,
+      "kind": "string",
+      "len": 129,
+      "preview": null,
+      "sha256": "d92ad83233e5ecb53f46ee22f1f5a4664dc327bf0ce9fcb6299afc7ab4699578"
+    },
+    "test.name\u0001\u007f\u00e9\u202e\u0378\ue000\ud83d\ude00": {
+      "count": 1,
+      "kind": "string",
+      "len": 14,
+      "preview": "\u00e9\ud83d\ude00",
+      "sha256": "97de898fe638a245fa798a60d327e417bd5f1d1cd268f6bae407bbe11b5021c9"
+    },
+    "tokenizer.ggml.tokens": {
+      "count": 3,
+      "kind": "array<string>",
+      "len": 43,
+      "preview": null,
+      "sha256": "aa8548d0112691adfbc0b6c0447310189502f9fda2967a9cbfe557d7991511f2"
+    }
+  },
+  "schema": "selvedge.manifest/1",
+  "structure_sha256": "b2795e7a8bd8f45d279aaa35339a09b22a54980443d5adac7b8d4d824911e5de",
+  "tensors": {
+    "a.q8": {
+      "dtype": "q8_0",
+      "extent": "computed",
+      "index": 0,
+      "len": 68,
+      "offset": 576,
+      "sha256": "c1e35b78016c99f62c648b9e6069789e095bb41e06e55f99e6f9794ac5858366",
+      "shape": [
+        32,
+        2
+      ]
+    },
+    "b.unknown": {
+      "dtype": "unknown(200)",
+      "extent": "inferred",
+      "index": 1,
+      "len": 24,
+      "offset": 704,
+      "sha256": "87284c825aa801b9a3a532aed58489ec283557ba918327503fb1f57593772297",
+      "shape": [
+        8
+      ]
+    }
+  },
+  "type_table": 44,
+  "unclaimed": [
+    {
+      "len": 5,
+      "offset": 571,
+      "sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "zero": true
+    },
+    {
+      "len": 60,
+      "offset": 644,
+      "sha256": "33170d230813d40c7a0c0e2363a11f98bd7350cf0fa467693ac1a64800f8bf3a",
+      "zero": false
+    }
+  ]
+}

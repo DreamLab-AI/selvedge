@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DreamLab-AI/selvedge/blob/main/schema/selvedge.manifest-1.schema.json",
+  "title": "selvedge.manifest/1",
+  "description": "A reproducible SHA-256 record of a GGUF or safetensors file. Normative text: docs/manifest-spec.md. JSON Schema cannot express every rule there: lints must also be in strictly ascending order; unclaimed regions must be sorted, non-overlapping and inside [header_len, file_len); the id in an unknown(<id>) dtype must be at most 4294967295 and, when type_table is below 44, must not be an id below type_table that the type table knows; and integers must be written without a fraction or exponent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "algorithm",
+    "format",
+    "format_version",
+    "alignment",
+    "type_table",
+    "file_len",
+    "file_sha256",
+    "header_len",
+    "structure_sha256",
+    "data_offset",
+    "lints",
+    "metadata",
+    "tensors",
+    "unclaimed"
+  ],
+  "allOf": [
+    {
+      "description": "format_version and alignment are numbers for GGUF and null for safetensors.",
+      "if": {
+        "properties": {
+          "format": {
+            "const": "gguf"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "format_version": {
+            "type": "integer"
+          },
+          "alignment": {
+            "type": "integer"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "format_version": {
+            "type": "null"
+          },
+          "alignment": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "description": "With a type table of at least 44 ids, unknown(<id>) must not name an id the table of the specification knows.",
+      "if": {
+        "properties": {
+          "type_table": {
+            "minimum": 44
+          }
+        },
+        "required": [
+          "type_table"
+        ]
+      },
+      "then": {
+        "properties": {
+          "tensors": {
+            "additionalProperties": {
+              "properties": {
+                "dtype": {
+                  "not": {
+                    "pattern": "^unknown\\((0|1|2|3|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|34|35|39|40|41|42|43)\\)$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "schema": {
+      "description": "Schema identifier.",
+      "const": "selvedge.manifest/1"
+    },
+    "algorithm": {
+      "description": "Digest algorithm of every digest in the document.",
+      "const": "sha256"
+    },
+    "format": {
+      "description": "Container format of the file.",
+      "enum": [
+        "gguf",
+        "safetensors"
+      ]
+    },
+    "format_version": {
+      "description": "GGUF version (2 or 3 when produced from a file); null for safetensors. The member is always present.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/u32"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "alignment": {
+      "description": "GGUF data alignment in bytes; null for safetensors. The member is always present.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/u64"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "type_table": {
+      "description": "Number of GGML type ids the producer's type table spans (44 in this version).",
+      "$ref": "#/$defs/u32"
+    },
+    "file_len": {
+      "description": "File length in bytes.",
+      "$ref": "#/$defs/u64"
+    },
+    "file_sha256": {
+      "description": "SHA-256 of the whole file.",
+      "$ref": "#/$defs/sha256"
+    },
+    "header_len": {
+      "description": "Length of the structure region [0, header_len).",
+      "$ref": "#/$defs/u64"
+    },
+    "structure_sha256": {
+      "description": "SHA-256 of bytes [0, header_len).",
+      "$ref": "#/$defs/sha256"
+    },
+    "data_offset": {
+      "description": "Absolute offset of the data section.",
+      "$ref": "#/$defs/u64"
+    },
+    "lints": {
+      "description": "Conformance findings, sorted by code point and without repeats.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "inferred-extent",
+          "long-tensor-name",
+          "non-default-alignment",
+          "offset-gap",
+          "offset-misaligned",
+          "offset-out-of-order",
+          "trailing-bytes",
+          "unclaimed-non-zero",
+          "unknown-type",
+          "unpadded-end",
+          "zero-elements"
+        ]
+      }
+    },
+    "metadata": {
+      "description": "Metadata value digests by key. Keys are unique.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/metadataDigest"
+      }
+    },
+    "tensors": {
+      "description": "Tensor digests by name. Names are unique.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/tensorDigest"
+      }
+    },
+    "unclaimed": {
+      "description": "Byte ranges no structure or tensor claims, in offset order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/region"
+      }
+    }
+  },
+  "$defs": {
+    "u32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "sha256": {
+      "description": "SHA-256 digest as 64 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "metadataDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "count",
+        "len",
+        "sha256",
+        "preview"
+      ],
+      "properties": {
+        "kind": {
+          "description": "Value kind: a scalar label, or array<label>.",
+          "enum": [
+            "u8",
+            "i8",
+            "u16",
+            "i16",
+            "u32",
+            "i32",
+            "f32",
+            "bool",
+            "string",
+            "u64",
+            "i64",
+            "f64",
+            "array<u8>",
+            "array<i8>",
+            "array<u16>",
+            "array<i16>",
+            "array<u32>",
+            "array<i32>",
+            "array<f32>",
+            "array<bool>",
+            "array<string>",
+            "array<u64>",
+            "array<i64>",
+            "array<f64>"
+          ]
+        },
+        "count": {
+          "description": "Number of array elements; 1 for a scalar.",
+          "$ref": "#/$defs/u64"
+        },
+        "len": {
+          "description": "Length of the stored value bytes.",
+          "$ref": "#/$defs/u64"
+        },
+        "sha256": {
+          "description": "SHA-256 of the stored value bytes.",
+          "$ref": "#/$defs/sha256"
+        },
+        "preview": {
+          "description": "Display form of a scalar or a string of at most 120 characters; null otherwise. The member is always present.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "tensorDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "dtype",
+        "shape",
+        "offset",
+        "len",
+        "extent",
+        "sha256"
+      ],
+      "properties": {
+        "index": {
+          "description": "Position in the file's directory, from 0.",
+          "$ref": "#/$defs/u64"
+        },
+        "dtype": {
+          "description": "Element type label.",
+          "anyOf": [
+            {
+              "enum": [
+                "f32",
+                "f16",
+                "q4_0",
+                "q4_1",
+                "q5_0",
+                "q5_1",
+                "q8_0",
+                "q8_1",
+                "q2_k",
+                "q3_k",
+                "q4_k",
+                "q5_k",
+                "q6_k",
+                "q8_k",
+                "iq2_xxs",
+                "iq2_xs",
+                "iq3_xxs",
+                "iq1_s",
+                "iq4_nl",
+                "iq3_s",
+                "iq2_s",
+                "iq4_xs",
+                "i8",
+                "i16",
+                "i32",
+                "i64",
+                "f64",
+                "iq1_m",
+                "bf16",
+                "tq1_0",
+                "tq2_0",
+                "mxfp4",
+                "nvfp4",
+                "q1_0",
+                "q2_0",
+                "f8_e4m3",
+                "bool",
+                "u8",
+                "u16",
+                "u32",
+                "u64",
+                "c64",
+                "f4",
+                "f6_e2m3",
+                "f6_e3m2",
+                "f8_e5m2",
+                "f8_e8m0",
+                "f8_e4m3fnuz",
+                "f8_e5m2fnuz"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^unknown\\((0|[1-9][0-9]*)\\)$"
+            }
+          ]
+        },
+        "shape": {
+          "description": "Dimensions as stored: innermost first for GGUF, outermost first for safetensors.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/u64"
+          }
+        },
+        "offset": {
+          "description": "Absolute offset of the tensor's data.",
+          "$ref": "#/$defs/u64"
+        },
+        "len": {
+          "description": "Data length in bytes.",
+          "$ref": "#/$defs/u64"
+        },
+        "extent": {
+          "description": "How len was established.",
+          "enum": [
+            "computed",
+            "inferred"
+          ]
+        },
+        "sha256": {
+          "description": "SHA-256 of the tensor's stored bytes.",
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offset",
+        "len",
+        "sha256",
+        "zero"
+      ],
+      "properties": {
+        "offset": {
+          "description": "Absolute offset.",
+          "$ref": "#/$defs/u64"
+        },
+        "len": {
+          "description": "Length in bytes; never zero.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "sha256": {
+          "description": "SHA-256 of the region's bytes.",
+          "$ref": "#/$defs/sha256"
+        },
+        "zero": {
+          "description": "Whether every byte of the region is zero.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

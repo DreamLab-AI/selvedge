@@ -1,0 +1,32 @@
+{
+  "algorithm": "sha256",
+  "alignment": 32,
+  "data_offset": 61,
+  "file_len": 64,
+  "file_sha256": "b8719a424eea77e05e8de99a501b4e36e7f99f20f60e7f98ade87cb840a23a18",
+  "format": "gguf",
+  "format_version": 3,
+  "header_len": 61,
+  "lints": [],
+  "metadata": {
+    "general.name": {
+      "count": 1,
+      "kind": "string",
+      "len": 13,
+      "preview": "empty",
+      "sha256": "1f366de9c451c7015aa1829a6b949e39b41753c51d51b2b64bdc49e44b5c7d77"
+    }
+  },
+  "schema": "selvedge.manifest/1",
+  "structure_sha256": "8fe0ad4c2885e987c349c69858b14cf5ac9311224eb15ac4f7a90a2516562fbe",
+  "tensors": {},
+  "type_table": 44,
+  "unclaimed": [
+    {
+      "len": 3,
+      "offset": 61,
+      "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "zero": true
+    }
+  ]
+}

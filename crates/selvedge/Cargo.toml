@@ -1,0 +1,27 @@
+[package]
+name = "selvedge"
+description = "Record, verify and compare the identity of GGUF and safetensors model files"
+readme = "README.md"
+keywords = ["gguf", "safetensors", "sha256", "manifest", "integrity"]
+categories = ["command-line-utilities"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[[bin]]
+name = "selvedge"
+path = "src/main.rs"
+
+[dependencies]
+selvedge-tensor.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

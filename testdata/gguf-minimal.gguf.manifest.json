@@ -1,0 +1,44 @@
+{
+  "algorithm": "sha256",
+  "alignment": 32,
+  "data_offset": 96,
+  "file_len": 128,
+  "file_sha256": "0d43b1ac2ff344179ddef7f0c9186901d6f970316399494c3a59b6accd4b5f4e",
+  "format": "gguf",
+  "format_version": 3,
+  "header_len": 96,
+  "lints": [],
+  "metadata": {
+    "general.name": {
+      "count": 1,
+      "kind": "string",
+      "len": 15,
+      "preview": "minimal",
+      "sha256": "203e906971da19d4d10a25fa90e761ea6311945f9ab6af4e6408fb8d3fccb23f"
+    }
+  },
+  "schema": "selvedge.manifest/1",
+  "structure_sha256": "3e7487bee76cfed5f1d452d5f5cec0f9b2439fd80737f9f18829ab6d61f11c98",
+  "tensors": {
+    "w": {
+      "dtype": "f32",
+      "extent": "computed",
+      "index": 0,
+      "len": 8,
+      "offset": 96,
+      "sha256": "b9c80b5adeca450753a16950c3cc655d271f7bef7a485bc83f112b72fef21d37",
+      "shape": [
+        2
+      ]
+    }
+  },
+  "type_table": 44,
+  "unclaimed": [
+    {
+      "len": 24,
+      "offset": 104,
+      "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+      "zero": true
+    }
+  ]
+}

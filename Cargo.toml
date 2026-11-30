@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = ["crates/selvedge-tensor", "crates/selvedge"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/DreamLab-AI/selvedge"
+homepage = "https://github.com/DreamLab-AI/selvedge"
+
+[workspace.dependencies]
+selvedge-tensor = { path = "crates/selvedge-tensor", version = "0.1.0" }
+half = { version = "2.4", default-features = false }
+memmap2 = "0.9"
+safetensors = { version = "0.8", default-features = false, features = ["alloc"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+thiserror = "2"
+# Pinned below 1.12, which needs Rust 1.88, to keep the declared MSRV honest.
+proptest = { version = "~1.11", default-features = false, features = ["std"] }
+tempfile = "3"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+arithmetic_side_effects = "warn"
+cast_possible_truncation = "warn"
+as_conversions = "warn"
