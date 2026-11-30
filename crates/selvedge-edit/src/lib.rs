@@ -127,29 +127,32 @@ pub const MAX_PATCH_BYTES: u64 = 512 << 20;
 /// Largest edit request [`EditRequest::from_json`] parses, in bytes.
 pub const MAX_REQUEST_BYTES: u64 = 256 << 20;
 
-/// Canonical-JSON bytes the top-level members of a patch can take.
-const PATCH_BASE_BYTES: u64 = 2048;
-/// Canonical-JSON bytes one tensor entry can take beyond its ranges: its
-/// name (at most 1,024 bytes, each escaped to at most six), up to 64 shape
-/// dimensions of at most 20 digits with indentation, dtype and two digests.
-const PATCH_TENSOR_BYTES: u64 = 6 * 1024 + 64 * 32 + 1024;
-/// Canonical-JSON bytes one range can take beyond its hex text: braces,
-/// member names, indentation and an offset of at most 20 digits.
-const PATCH_RANGE_BYTES: u64 = 160;
+const _: () = {
+    /// Canonical-JSON bytes the top-level members of a patch can take.
+    const PATCH_BASE_BYTES: u64 = 2048;
+    /// Canonical-JSON bytes one tensor entry can take beyond its ranges: its
+    /// name (at most 1,024 bytes, each escaped to at most six), up to 64 shape
+    /// dimensions of at most 20 digits with indentation, dtype and two digests.
+    const PATCH_TENSOR_BYTES: u64 = 6 * 1024 + 64 * 32 + 1024;
+    /// Canonical-JSON bytes one range can take beyond its hex text: braces,
+    /// member names, indentation and an offset of at most 20 digits.
+    const PATCH_RANGE_BYTES: u64 = 160;
 
-/// Upper bound on the canonical JSON size of a patch at the limits.
-const fn patch_size_bound(tensors: u64, ranges: u64, range_bytes: u64) -> u64 {
-    PATCH_BASE_BYTES
-        .saturating_add(tensors.saturating_mul(PATCH_TENSOR_BYTES))
-        .saturating_add(ranges.saturating_mul(PATCH_RANGE_BYTES))
-        // Before and after, two hex digits per byte each.
-        .saturating_add(range_bytes.saturating_mul(4))
-}
+    /// Upper bound on the canonical JSON size of a patch at the limits.
+    const fn patch_size_bound(tensors: u64, ranges: u64, range_bytes: u64) -> u64 {
+        PATCH_BASE_BYTES
+            .saturating_add(tensors.saturating_mul(PATCH_TENSOR_BYTES))
+            .saturating_add(ranges.saturating_mul(PATCH_RANGE_BYTES))
+            // Before and after, two hex digits per byte each.
+            .saturating_add(range_bytes.saturating_mul(4))
+    }
 
-const _: () = assert!(
-    patch_size_bound(MAX_PATCH_TENSORS, MAX_PATCH_RANGES, MAX_PATCH_RANGE_BYTES) <= MAX_PATCH_BYTES,
-    "the limits must keep every patch this crate writes readable by from_json"
-);
+    assert!(
+        patch_size_bound(MAX_PATCH_TENSORS, MAX_PATCH_RANGES, MAX_PATCH_RANGE_BYTES)
+            <= MAX_PATCH_BYTES,
+        "the limits must keep every patch this crate writes readable by from_json"
+    );
+};
 
 /// Everything that can go wrong.
 ///
