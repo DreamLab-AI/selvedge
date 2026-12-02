@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DreamLab-AI/selvedge/blob/main/schema/selvedge.patch-1.schema.json",
+  "title": "selvedge.patch/1",
+  "description": "A declared, hash-bound edit to the tensor bytes of one GGUF or safetensors file. Normative text: docs/patch-spec.md. JSON Schema cannot express every rule there: base_root must differ from candidate_root and base_file_sha256 from candidate_file_sha256; tensor names must be at most 1024 bytes of UTF-8 without U+0000; shape must give a whole number of blocks of the dtype whose byte length fits in 64 bits; before_sha256 must differ from after_sha256; in each range before and after must have equal length and differ; ranges must be sorted by offset with at least one byte between neighbours and lie within the tensor's byte length; the patch holds at most 1048576 ranges and 33554432 replaced bytes; and integers must be written without a fraction or exponent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "algorithm",
+    "base_file_sha256",
+    "base_root",
+    "candidate_file_sha256",
+    "candidate_root",
+    "schema",
+    "tensors"
+  ],
+  "properties": {
+    "schema": {
+      "const": "selvedge.patch/1"
+    },
+    "algorithm": {
+      "const": "sha256"
+    },
+    "base_root": {
+      "$ref": "#/$defs/sha256",
+      "description": "Root digest of the base file's selvedge.manifest/1."
+    },
+    "base_file_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "SHA-256 of the whole base file."
+    },
+    "candidate_root": {
+      "$ref": "#/$defs/sha256",
+      "description": "Root digest of the candidate file's manifest."
+    },
+    "candidate_file_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "SHA-256 of the whole candidate file."
+    },
+    "tensors": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 4096,
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/tensor"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "tensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "after_sha256",
+        "before_sha256",
+        "dtype",
+        "ranges",
+        "shape"
+      ],
+      "properties": {
+        "dtype": {
+          "enum": [
+            "bf16",
+            "bool",
+            "c64",
+            "f16",
+            "f32",
+            "f4",
+            "f64",
+            "f6_e2m3",
+            "f6_e3m2",
+            "f8_e4m3",
+            "f8_e4m3fnuz",
+            "f8_e5m2",
+            "f8_e5m2fnuz",
+            "f8_e8m0",
+            "i16",
+            "i32",
+            "i64",
+            "i8",
+            "iq1_m",
+            "iq1_s",
+            "iq2_s",
+            "iq2_xs",
+            "iq2_xxs",
+            "iq3_s",
+            "iq3_xxs",
+            "iq4_nl",
+            "iq4_xs",
+            "mxfp4",
+            "nvfp4",
+            "q1_0",
+            "q2_0",
+            "q2_k",
+            "q3_k",
+            "q4_0",
+            "q4_1",
+            "q4_k",
+            "q5_0",
+            "q5_1",
+            "q5_k",
+            "q6_k",
+            "q8_0",
+            "q8_1",
+            "q8_k",
+            "tq1_0",
+            "tq2_0",
+            "u16",
+            "u32",
+            "u64",
+            "u8"
+          ],
+          "description": "Dtype label of the manifest specification, section 5; never unknown(<id>)."
+        },
+        "shape": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/u64"
+          },
+          "description": "Dimensions as stored, as in the manifest."
+        },
+        "before_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "after_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "ranges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/range"
+          }
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "after",
+        "before",
+        "offset"
+      ],
+      "properties": {
+        "offset": {
+          "$ref": "#/$defs/u64",
+          "description": "Offset of the first replaced byte, relative to the tensor's first data byte."
+        },
+        "before": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})+$",
+          "description": "The base's bytes at the range, lowercase hex."
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})+$",
+          "description": "The candidate's bytes at the range, lowercase hex."
+        }
+      }
+    }
+  }
+}

@@ -420,6 +420,343 @@ impl Dtype {
     pub(crate) fn can_decode(self) -> bool {
         decoder(self).is_some()
     }
+
+    /// Whether [`Dtype::encode_f32_into`] and [`Dtype::encode_f64_into`]
+    /// support this dtype: F32, F16, BF16, F64 and Q8_0.
+    ///
+    /// ```
+    /// use selvedge_tensor::Dtype;
+    /// assert!(Dtype::Q8_0.can_encode());
+    /// assert!(!Dtype::Q4K.can_encode());
+    /// ```
+    #[must_use]
+    pub fn can_encode(self) -> bool {
+        matches!(
+            self,
+            Dtype::F32 | Dtype::F16 | Dtype::Bf16 | Dtype::F64 | Dtype::Q8_0
+        )
+    }
+}
+
+/// What an encoder does with a value that is not finite.
+///
+/// "Not finite" covers NaN, the infinities, and a finite value too large in
+/// magnitude for the target type, which round-to-nearest would turn into an
+/// infinity. The default refuses all three.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum NonFinite {
+    /// Fail with [`Error::Unencodable`] naming the first such value.
+    #[default]
+    Reject,
+    /// Store it. An infinity keeps its sign; a finite value that overflows
+    /// becomes the infinity of its sign, as IEEE 754 round-to-nearest
+    /// specifies; every NaN becomes the type's canonical quiet NaN (sign
+    /// clear, top mantissa bit set, other mantissa bits clear). Q8_0 refuses
+    /// non-finite values whatever this says.
+    Allow,
+}
+
+/// Bits of the canonical quiet NaN written for a NaN input.
+const F32_NAN: u32 = 0x7fc0_0000;
+const F64_NAN: u64 = 0x7ff8_0000_0000_0000;
+const F16_NAN: u16 = 0x7e00;
+const BF16_NAN: u16 = 0x7fc0;
+
+/// The largest value of a Q8_0 quant, `(1 << 7) - 1` in llama.cpp.
+const Q8_0_MAX: f32 = 127.0;
+
+impl Dtype {
+    /// Appends the stored bytes of `values`, encoded in this dtype, to `out`.
+    ///
+    /// The inverse of [`Dtype::decode_f32_into`] for the dtypes
+    /// [`Dtype::can_encode`] accepts. Every conversion rounds to nearest,
+    /// ties to even, and is the same on every platform:
+    ///
+    /// - **F32** stores each value's bits; **F64** widens it, which is exact.
+    /// - **F16** and **BF16** round each value with `half::f16::from_f32`
+    ///   and `half::bf16::from_f32`.
+    /// - **Q8_0** takes whole blocks of 32 values and quantises each block
+    ///   as llama.cpp's reference quantiser `quantize_row_q8_0_ref` does,
+    ///   in binary32 arithmetic: `amax` is the largest `|x|`,
+    ///   `d = amax / 127`, `id = 1 / d` (or 0 when `d` is 0), the scale
+    ///   stored is `d` rounded to binary16, and each quant is
+    ///   `round(x * id)` with halves rounded away from zero. A block of
+    ///   zeros is therefore 34 zero bytes. Note that `id` comes from the
+    ///   binary32 `d`, not from the stored binary16 scale.
+    ///
+    /// Non-finite values follow `non_finite` (see [`NonFinite`]). Q8_0
+    /// refuses them always, and also refuses a block whose scale would be
+    /// infinite in binary16 (`amax` above about 8.3 million) or whose `d` is
+    /// so small that `1 / d` overflows binary32, where the reference
+    /// arithmetic has no defined result. On error `out` is left as it was.
+    ///
+    /// ```
+    /// use selvedge_tensor::{Dtype, NonFinite};
+    /// let mut out = Vec::new();
+    /// Dtype::F16.encode_f32_into(&[1.0, -2.0], NonFinite::Reject, &mut out)?;
+    /// assert_eq!(out, [0x00, 0x3c, 0x00, 0xc0]);
+    ///
+    /// // One Q8_0 block whose largest magnitude is 127: d = 1, and the
+    /// // halves round away from zero.
+    /// let mut block = [0.0f32; 32];
+    /// block[0] = 127.0;
+    /// block[1] = 2.5;
+    /// block[2] = -2.5;
+    /// out.clear();
+    /// Dtype::Q8_0.encode_f32_into(&block, NonFinite::Reject, &mut out)?;
+    /// assert_eq!(&out[..5], &[0x00, 0x3c, 127, 3, (-3i8).to_le_bytes()[0]]);
+    /// # Ok::<(), selvedge_tensor::Error>(())
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// [`Error::CannotEncode`] for a dtype outside the list above,
+    /// [`Error::PartialBlockValues`] if a Q8_0 input is not a whole number
+    /// of 32-value blocks, [`Error::Unencodable`] for a refused value, and
+    /// [`Error::Allocation`] if `out` cannot grow.
+    pub fn encode_f32_into(
+        self,
+        values: &[f32],
+        non_finite: NonFinite,
+        out: &mut Vec<u8>,
+    ) -> crate::Result<()> {
+        let before = out.len();
+        let result = self.encode_f32_unchecked(values, non_finite, out);
+        if result.is_err() {
+            out.truncate(before);
+        }
+        result
+    }
+
+    /// Appends the stored bytes of `values`, encoded in this dtype, to `out`.
+    ///
+    /// **F64** stores each value's bits exactly. Every other dtype first
+    /// rounds each value to binary32 (to nearest, ties to even), then encodes
+    /// it as [`Dtype::encode_f32_into`] does. A finite value too large for
+    /// binary32 counts as non-finite at that first step. Because there are
+    /// two roundings, a value can land on a different F16 or BF16 neighbour
+    /// than a single correctly rounded conversion from binary64 would give;
+    /// this is the behaviour of every framework that converts through
+    /// binary32, and it is the same on every platform.
+    ///
+    /// ```
+    /// use selvedge_tensor::{Dtype, NonFinite};
+    /// let mut out = Vec::new();
+    /// Dtype::F64.encode_f64_into(&[0.1], NonFinite::Reject, &mut out)?;
+    /// assert_eq!(out, 0.1f64.to_le_bytes());
+    /// assert!(Dtype::F32
+    ///     .encode_f64_into(&[1e39], NonFinite::Reject, &mut out)
+    ///     .is_err());
+    /// # Ok::<(), selvedge_tensor::Error>(())
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// As for [`Dtype::encode_f32_into`].
+    pub fn encode_f64_into(
+        self,
+        values: &[f64],
+        non_finite: NonFinite,
+        out: &mut Vec<u8>,
+    ) -> crate::Result<()> {
+        if !self.can_encode() {
+            return Err(Error::CannotEncode(self));
+        }
+        if self == Dtype::F64 {
+            let before = out.len();
+            let result = reserve(out, values.len(), 8).and_then(|()| {
+                for (index, &v) in values.iter().enumerate() {
+                    let bits = if v.is_nan() {
+                        refuse_unless(non_finite, self, index, "NaN")?;
+                        F64_NAN
+                    } else {
+                        if v.is_infinite() {
+                            refuse_unless(non_finite, self, index, "infinite")?;
+                        }
+                        v.to_bits()
+                    };
+                    out.extend_from_slice(&bits.to_le_bytes());
+                }
+                Ok(())
+            });
+            if result.is_err() {
+                out.truncate(before);
+            }
+            return result;
+        }
+        let mut narrowed = Vec::new();
+        narrowed
+            .try_reserve_exact(values.len())
+            .map_err(|_| Error::Allocation(to_u64(values.len())))?;
+        for (index, &v) in values.iter().enumerate() {
+            let f = narrow::f64(v);
+            if v.is_finite() && f.is_infinite() {
+                // Q8_0 refuses every non-finite value, whatever the policy.
+                let policy = if self == Dtype::Q8_0 {
+                    NonFinite::Reject
+                } else {
+                    non_finite
+                };
+                refuse_unless(policy, self, index, "too large for binary32")?;
+            }
+            narrowed.push(f);
+        }
+        self.encode_f32_into(&narrowed, non_finite, out)
+    }
+
+    /// The body of `encode_f32_into`; may leave partial output on error.
+    fn encode_f32_unchecked(
+        self,
+        values: &[f32],
+        non_finite: NonFinite,
+        out: &mut Vec<u8>,
+    ) -> crate::Result<()> {
+        match self {
+            Dtype::F32 => {
+                reserve(out, values.len(), 4)?;
+                for (index, &v) in values.iter().enumerate() {
+                    let bits = if v.is_nan() {
+                        refuse_unless(non_finite, self, index, "NaN")?;
+                        F32_NAN
+                    } else {
+                        if v.is_infinite() {
+                            refuse_unless(non_finite, self, index, "infinite")?;
+                        }
+                        v.to_bits()
+                    };
+                    out.extend_from_slice(&bits.to_le_bytes());
+                }
+            }
+            Dtype::F64 => {
+                reserve(out, values.len(), 8)?;
+                for (index, &v) in values.iter().enumerate() {
+                    let bits = if v.is_nan() {
+                        refuse_unless(non_finite, self, index, "NaN")?;
+                        F64_NAN
+                    } else {
+                        if v.is_infinite() {
+                            refuse_unless(non_finite, self, index, "infinite")?;
+                        }
+                        f64::from(v).to_bits()
+                    };
+                    out.extend_from_slice(&bits.to_le_bytes());
+                }
+            }
+            Dtype::F16 | Dtype::Bf16 => {
+                reserve(out, values.len(), 2)?;
+                for (index, &v) in values.iter().enumerate() {
+                    let bits = if v.is_nan() {
+                        refuse_unless(non_finite, self, index, "NaN")?;
+                        if self == Dtype::F16 {
+                            F16_NAN
+                        } else {
+                            BF16_NAN
+                        }
+                    } else {
+                        if v.is_infinite() {
+                            refuse_unless(non_finite, self, index, "infinite")?;
+                        }
+                        let (bits, infinite) = if self == Dtype::F16 {
+                            let h = half::f16::from_f32(v);
+                            (h.to_bits(), h.is_infinite())
+                        } else {
+                            let h = half::bf16::from_f32(v);
+                            (h.to_bits(), h.is_infinite())
+                        };
+                        if infinite && v.is_finite() {
+                            refuse_unless(non_finite, self, index, "rounds to infinity")?;
+                        }
+                        bits
+                    };
+                    out.extend_from_slice(&bits.to_le_bytes());
+                }
+            }
+            Dtype::Q8_0 => encode_q8_0(values, out)?,
+            _ => return Err(Error::CannotEncode(self)),
+        }
+        Ok(())
+    }
+}
+
+/// Reserves room for `count` values of `width` bytes each.
+fn reserve(out: &mut Vec<u8>, count: usize, width: usize) -> crate::Result<()> {
+    let bytes = count
+        .checked_mul(width)
+        .ok_or(Error::Allocation(to_u64(count)))?;
+    out.try_reserve(bytes)
+        .map_err(|_| Error::Allocation(to_u64(count)))
+}
+
+fn unencodable(dtype: Dtype, index: usize, reason: &'static str) -> Error {
+    Error::Unencodable {
+        dtype,
+        index: to_u64(index),
+        reason,
+    }
+}
+
+/// Passes when the policy allows non-finite values.
+fn refuse_unless(
+    non_finite: NonFinite,
+    dtype: Dtype,
+    index: usize,
+    reason: &'static str,
+) -> crate::Result<()> {
+    match non_finite {
+        NonFinite::Allow => Ok(()),
+        NonFinite::Reject => Err(unencodable(dtype, index, reason)),
+    }
+}
+
+/// Q8_0 elements per block.
+const Q8_0_BLOCK: usize = 32;
+
+/// Quantises whole blocks of 32 values as `quantize_row_q8_0_ref` does.
+fn encode_q8_0(values: &[f32], out: &mut Vec<u8>) -> crate::Result<()> {
+    let dtype = Dtype::Q8_0;
+    if values.len() % Q8_0_BLOCK != 0 {
+        return Err(Error::PartialBlockValues {
+            dtype,
+            count: to_u64(values.len()),
+        });
+    }
+    if let Some(index) = values.iter().position(|v| !v.is_finite()) {
+        return Err(unencodable(dtype, index, "Q8_0 values must be finite"));
+    }
+    let blocks = values.len() / Q8_0_BLOCK;
+    reserve(out, blocks, 34)?;
+    for (number, block) in values.chunks_exact(Q8_0_BLOCK).enumerate() {
+        let first = number.saturating_mul(Q8_0_BLOCK);
+        // MAX(amax, fabsf(v)) in C: keep amax unless |v| is larger.
+        let amax = block.iter().fold(
+            0.0f32,
+            |amax, v| if amax > v.abs() { amax } else { v.abs() },
+        );
+        let d = amax / Q8_0_MAX;
+        let id = if d == 0.0 { 0.0 } else { 1.0 / d };
+        if !id.is_finite() {
+            return Err(unencodable(
+                dtype,
+                first,
+                "the block's scale is too small to invert in binary32",
+            ));
+        }
+        let scale = half::f16::from_f32(d);
+        if scale.is_infinite() {
+            return Err(unencodable(
+                dtype,
+                first,
+                "the block's scale exceeds the binary16 range",
+            ));
+        }
+        out.extend_from_slice(&scale.to_le_bytes());
+        out.extend(
+            block
+                .iter()
+                .map(|&x| narrow::quant((x * id).round()).to_le_bytes()[0]),
+        );
+    }
+    Ok(())
 }
 
 /// A decoder appending the f32 values of whole blocks; see `decode_f32_into`.
@@ -533,6 +870,12 @@ mod narrow {
     }
     pub(super) fn u64(v: u64) -> f32 {
         v as f32
+    }
+    /// A rounded Q8_0 quant. `|x * id|` is at most 127 plus a few units in
+    /// the last place, so the clamp never changes a value; it only makes
+    /// the conversion total.
+    pub(super) fn quant(v: f32) -> i8 {
+        v.clamp(-128.0, 127.0) as i8
     }
 }
 

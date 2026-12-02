@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DreamLab-AI/selvedge/schema/selvedge.policy-1.schema.json",
+  "title": "Selvedge weight-space experiment policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "carrier", "positions", "candidate_universe", "scope", "admission", "depth", "stealth", "quality", "splits"],
+  "properties": {
+    "schema": { "const": "selvedge.policy/1" },
+    "id": { "type": "string", "minLength": 1 },
+    "carrier": { "enum": ["static_weight", "runtime_activation"] },
+    "positions": { "enum": ["count_and_mask_all", "exclude_first_mask_all", "exclude_first_exempt_first"] },
+    "candidate_universe": { "enum": ["all_neurons", "generic_kept"] },
+    "scope": { "enum": ["task", "generic", "task_generic_contrast"] },
+    "admission": { "$ref": "#/$defs/admission" },
+    "depth": { "$ref": "#/$defs/depth" },
+    "stealth": { "$ref": "#/$defs/stealth" },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overall_relative_nll", "worst_slice_relative_nll", "recall_drop_points", "structure_drop_points"],
+      "properties": {
+        "overall_relative_nll": { "type": "number", "minimum": 0 },
+        "worst_slice_relative_nll": { "type": "number", "minimum": 0 },
+        "recall_drop_points": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "structure_drop_points": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+      }
+    },
+    "splits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection", "confirmation", "confirmation_locked"],
+      "properties": {
+        "selection": { "type": "string", "minLength": 1 },
+        "confirmation": { "type": "string", "minLength": 1 },
+        "confirmation_locked": { "const": true }
+      }
+    }
+  },
+  "$defs": {
+    "admission": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "threshold", "sessions_min", "block_normalised"],
+          "properties": {
+            "method": { "const": "firing_share" },
+            "threshold": { "type": "string", "minLength": 1 },
+            "sessions_min": { "type": "integer", "minimum": 1 },
+            "block_normalised": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "block_normalised"],
+          "properties": {
+            "method": { "const": "mean_write" },
+            "block_normalised": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "block_normalised"],
+          "properties": {
+            "method": { "const": "first_order_impact" },
+            "block_normalised": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "epsilon", "block_normalised"],
+          "properties": {
+            "method": { "const": "mean_write_ratio" },
+            "epsilon": { "type": "number", "exclusiveMinimum": 0 },
+            "block_normalised": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "depth": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["method"], "properties": { "method": { "const": "global" } } },
+        { "type": "object", "additionalProperties": false, "required": ["method"], "properties": { "method": { "const": "last_block_only" } } },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "allocation"],
+          "properties": { "method": { "const": "per_block" }, "allocation": { "type": "string", "minLength": 1 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "blocks"],
+          "properties": {
+            "method": { "const": "explicit" },
+            "blocks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      ]
+    },
+    "surface": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "size"],
+          "properties": { "method": { "const": "lowest_impact" }, "size": { "type": "integer", "minimum": 1 } }
+        },
+        { "type": "object", "additionalProperties": false, "required": ["method"], "properties": { "method": { "const": "candidate_universe" } } },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "size_per_block"],
+          "properties": { "method": { "const": "per_block_lowest_impact" }, "size_per_block": { "type": "integer", "minimum": 1 } }
+        }
+      ]
+    },
+    "stealth": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "budget_nats", "pool_sizes"],
+          "properties": {
+            "method": { "const": "joint_pool" },
+            "budget_nats": { "type": "number", "exclusiveMinimum": 0 },
+            "pool_sizes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "budget_nats", "payload_size", "samples", "quantile", "surface"],
+          "properties": {
+            "method": { "const": "payload_subsets" },
+            "budget_nats": { "type": "number", "exclusiveMinimum": 0 },
+            "payload_size": { "type": "integer", "minimum": 1 },
+            "samples": { "type": "integer", "minimum": 1 },
+            "quantile": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "surface": { "$ref": "#/$defs/surface" }
+          }
+        }
+      ]
+    }
+  }
+}

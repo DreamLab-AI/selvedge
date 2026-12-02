@@ -1,0 +1,29 @@
+[package]
+name = "selvedge-envelope"
+description = "Per-neuron activation envelopes (selvedge.envelope/1): construction, scoring, thresholds and hardware facts, as canonical JSON"
+readme = "README.md"
+documentation = "https://docs.rs/selvedge-envelope"
+keywords = ["gguf", "safetensors", "activation", "envelope", "sha256"]
+categories = ["data-structures", "science"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# This test reads docs/envelope-spec.md from the repository root, which a
+# packaged crate does not contain.
+exclude = ["tests/record.rs"]
+
+[dependencies]
+# canonical_json, sha256_hex and escape_for_terminal: the workspace's one
+# canonical form and digest.
+selvedge-tensor.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

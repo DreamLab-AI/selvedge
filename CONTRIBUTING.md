@@ -6,10 +6,14 @@ Issues and pull requests are welcome. For a security problem, follow [SECURITY.m
 
 ```sh
 cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
+cargo +1.85.0 test --workspace --locked   # the minimum supported Rust version
+cargo deny check advisories licenses sources
 ```
+
+CI runs the same checks, and the tests on Linux, macOS and Windows.
 
 ## Ground rules
 
@@ -19,8 +23,11 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 - **Digests cover stored bytes.** Never hash decoded values.
 - **No new cryptography.** Hashing uses SHA-256 from the RustCrypto `sha2` crate. Signing and envelope formats are out of scope; use an established tool around the manifest.
 - **Small dependency tree.** A new dependency needs a reason in the pull request.
-- **A manifest format change** updates the specification, the JSON Schema and the test vectors in the same pull request, and bumps the schema version if manifests of existing files would stop verifying.
-- **Documentation** is plain UK English. Every public item has rustdoc.
+- **A format change** updates the specification, the JSON Schema where there is one, and the test vectors in the same pull request, and bumps the schema version if existing documents would stop verifying.
+- **The hardened reader stays small.** `selvedge-tensor` depends on no other Selvedge crate, and a new dependency there needs a stronger reason than elsewhere.
+- **No verdicts.** Output, documentation and error messages report measurements and comparisons. They never call a file or a model safe, clean, malicious or the like; tests scan the documentation for such words.
+- **The minimum supported Rust version is 1.85.** Raising it is a deliberate change, noted in the changelog.
+- **Documentation** is plain UK English. Every public item has rustdoc (`missing_docs` is denied), and crate READMEs are compiled as doctests.
 
 ## Licence
 

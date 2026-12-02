@@ -10,10 +10,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
-# Ready for crates.io apart from this flag: documentation, README, licences
-# and metadata are complete. Remove it at the first release.
-publish = false
 # The conformance test reads the test vectors and the JSON Schema from the
 # repository root, which a packaged crate does not contain.
 exclude = ["tests/conformance.rs"]

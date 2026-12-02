@@ -1,0 +1,25 @@
+{
+  "algorithm": "sha256",
+  "base_file_sha256": "0d43b1ac2ff344179ddef7f0c9186901d6f970316399494c3a59b6accd4b5f4e",
+  "base_root": "e4ca9c3ade23fdbcae5818af33ce9a83dde44e9f9e2ecd8d764a334ba013e858",
+  "candidate_file_sha256": "fa00aed0a12b40e20020511396e957ba0eca33aba924dd7c5470a8027c166dc4",
+  "candidate_root": "3480ff9de272f522823d59e6196c0d1dbcf4a3b223109cb210d9eb2a2a207b8b",
+  "schema": "selvedge.patch/1",
+  "tensors": {
+    "w": {
+      "after_sha256": "d0d0274e4b9fb812d6c1ff5be099033955fb3d7d210865d60312eb46060443d3",
+      "before_sha256": "b9c80b5adeca450753a16950c3cc655d271f7bef7a485bc83f112b72fef21d37",
+      "dtype": "f32",
+      "ranges": [
+        {
+          "after": "cdcccc3d",
+          "before": "00000040",
+          "offset": 4
+        }
+      ],
+      "shape": [
+        2
+      ]
+    }
+  }
+}

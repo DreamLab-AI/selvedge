@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DreamLab-AI/selvedge/blob/main/schema/selvedge.receipt-1.schema.json",
+  "title": "selvedge.receipt/1",
+  "description": "Counts of a paired comparison of two model files over a panel of caller-scored cases. Normative text: docs/ledger-spec.md. JSON Schema cannot express that both_correct + fixed + regressed + both_wrong equals cases, that member names are unique, or that integers carry no fraction or exponent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "base_root",
+    "candidate_root",
+    "panel_sha256",
+    "cases",
+    "both_correct",
+    "fixed",
+    "regressed",
+    "both_wrong"
+  ],
+  "properties": {
+    "schema": {
+      "const": "selvedge.receipt/1"
+    },
+    "base_root": {
+      "$ref": "#/$defs/digest"
+    },
+    "candidate_root": {
+      "$ref": "#/$defs/digest"
+    },
+    "panel_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "cases": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "both_correct": {
+      "$ref": "#/$defs/u64"
+    },
+    "fixed": {
+      "$ref": "#/$defs/u64"
+    },
+    "regressed": {
+      "$ref": "#/$defs/u64"
+    },
+    "both_wrong": {
+      "$ref": "#/$defs/u64"
+    }
+  },
+  "$defs": {
+    "u64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 as 64 lowercase hexadecimal digits."
+    }
+  }
+}

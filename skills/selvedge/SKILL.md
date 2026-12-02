@@ -23,16 +23,26 @@ A manifest is unsigned. Anyone who can replace the file can replace a manifest s
 ## Commands
 
 ```sh
+# Identity
 selvedge ls <file>                      # format, counts, lints, one line per tensor
 selvedge meta <file> [key]              # metadata keys; with a key, the full value
 selvedge manifest <file> -o out.json    # write the manifest; prints root_sha256 on stderr
 selvedge verify <file> <manifest.json>  # recompute and compare
 selvedge diff <a.json> <b.json> [--json]
+# Edits
+selvedge patch build <base> <request.json> [-o patch.json] # build a declared byte-level edit
+selvedge patch apply <base> <patch.json> -o <out>          # apply it (refuses the base's own dir unless --allow-same-dir)
+selvedge patch invert|rebase|explain|show ...             # invert, rebase, account for, or summarise a patch
+# Record
+selvedge ledger init|show|check-promote|promote|check-rollback|rollback|verify ...
+selvedge receipt ...                    # summarise a candidate against a policy
+# Audit (statistics only, no verdicts)
+selvedge audit delta|adapter|census ...
 ```
 
-Exit codes are the same for every command: **0** identical or success, **1** a difference was found, **2** an error (unreadable file, not a model file, malformed input). Treat 2 as "could not check", never as "no difference".
+Exit codes: **0** on success, **2** on an error (unreadable file, not a model file, malformed input, or a stale `--expect` revision). Commands that compare also return **1** when they find a difference or a check fails — `verify`, `diff`, `patch explain`, `ledger verify`, `ledger show` against a root that is not the head, `ledger promote --require-pass` when the promotion is refused, and `receipt --policy` when the policy fails. `audit` never returns 1. Treat 2 as "could not check", never as "no difference". `--approved` is always typed by the caller and is never filled in from the candidate file. The audit commands reach no verdict: never report their output as proof a file is safe or edited.
 
-If `selvedge` is not installed, build it from the repository with `cargo install --locked --path crates/selvedge`.
+If `selvedge` is not installed, install it with `cargo install --locked selvedge`, or from a clone of https://github.com/DreamLab-AI/selvedge with `cargo install --locked --path crates/selvedge`.
 
 ## Workflows
 
@@ -77,7 +87,7 @@ A lint marks a layout that is unusual, and in most cases one that llama.cpp woul
 
 ## Practical notes
 
-- Cost is one sequential read of the file. Measured: a 31 GB file in about 13 seconds on a CPU with SHA extensions and the file in page cache; expect about 0.2 GB/s on a CPU without them, and slower from a cold disk.
+- Cost is one sequential read of the file, dominated by SHA-256. It is fastest on a CPU with SHA extensions and the file in page cache, and much slower from a cold disk. No benchmark is recorded in this directory; time a run before planning around it.
 - On a host that is also serving a model, run under `nice` and `ionice`.
 - Never write into a model directory. Put manifests elsewhere.
 - Copy files off network or removable storage before checking them if the storage is not under the user's control.

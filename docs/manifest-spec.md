@@ -584,7 +584,7 @@ That includes:
 - changing a limit in a way that changes which files are accepted;
 - changing the block geometry or label of a type already in the table.
 
-Adding types to the table is the exception and does not need a new identifier. It changes `type_table`, which identity ignores for files with no unknown type (section 13.2). It also changes the manifests of files that use a newly known id, but those were already marked incomparable across tables. A new table MUST keep every existing id, label and block. The CONTRIBUTING rule is that a manifest format change updates this specification, the JSON Schema and the test vectors together.
+Adding types to the table is the exception and does not need a new identifier. It changes `type_table`, which identity ignores for files with no unknown type (section 13.2). It also changes the manifests of files that use a newly known id, but those were already marked incomparable across tables. A new table MUST keep every existing id, label and block. The rule for contributors is that a manifest format change updates this specification, the JSON Schema and the test vectors together.
 
 Corrections to this document that do not change any manifest do not change the schema identifier.
 

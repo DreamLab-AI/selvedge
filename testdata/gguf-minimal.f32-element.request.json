@@ -1,0 +1,13 @@
+{
+  "edits": [
+    {
+      "index": 1,
+      "op": "set_elements",
+      "tensor": "w",
+      "values": [
+        0.1
+      ]
+    }
+  ],
+  "schema": "selvedge.edit-request/1"
+}

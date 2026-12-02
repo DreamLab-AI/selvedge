@@ -1,6 +1,6 @@
 [package]
 name = "selvedge"
-description = "Record, verify and compare the identity of GGUF and safetensors model files"
+description = "Record, verify, compare, patch, review and measure GGUF and safetensors model files"
 readme = "README.md"
 keywords = ["gguf", "safetensors", "sha256", "manifest", "integrity"]
 categories = ["command-line-utilities"]
@@ -9,15 +9,29 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
-publish = false
+# The tests run the command on testdata/ and read docs/ from the repository
+# root, which a packaged crate does not contain.
+exclude = ["tests/"]
 
 [[bin]]
 name = "selvedge"
 path = "src/main.rs"
 
 [dependencies]
+selvedge-audit.workspace = true
+selvedge-edit.workspace = true
+selvedge-envelope.workspace = true
+selvedge-ledger.workspace = true
+selvedge-policy.workspace = true
 selvedge-tensor.workspace = true
+selvedge-watch.workspace = true
+# The bound on audit reports printed as JSON.
+serde.workspace = true
+# JSON values for `--json` output, rendered with `selvedge_tensor::canonical_json`.
+serde_json.workspace = true
+# Evidence files are hashed as a stream: `selvedge_tensor::sha256_hex` takes
+# one slice, and an evidence log need not fit in memory.
+sha2.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

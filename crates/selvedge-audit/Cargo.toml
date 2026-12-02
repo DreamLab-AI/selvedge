@@ -1,0 +1,23 @@
+[package]
+name = "selvedge-audit"
+description = "Static weight statistics for model files: deltas from a base, LoRA adapter summaries and feed-forward neuron censuses"
+readme = "README.md"
+documentation = "https://docs.rs/selvedge-audit"
+keywords = ["gguf", "safetensors", "lora", "audit", "statistics"]
+categories = ["science"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+selvedge-tensor.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

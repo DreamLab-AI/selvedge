@@ -52,7 +52,7 @@ To read a file from disk, use `TensorFile::open(path)`. It memory-maps the file;
 
 - **A manifest records identity.** It is not a signature and carries no proof of who made the file. To trust a manifest, pin or sign its `root_sha256` through some other channel.
 - **Equal manifests mean equal files.** Two manifests computed from files are equal exactly when the files are byte-for-byte identical, up to SHA-256 collisions.
-- **A match says nothing about safety.** A matching manifest says the bytes are unchanged since it was taken. It says nothing about what a publisher put in the weights, the chat template or the tokeniser, and it does not detect malicious weights.
+- **A match says nothing about safety.** A matching manifest says the bytes are unchanged since it was taken. It says nothing about what a publisher put in the weights, the chat template or the tokeniser, and it detects nothing about what the weights do.
 - **Verification covers one pass.** A file can change between `verify` and the moment another program loads it.
 - **Lints are advice.** They follow llama.cpp's loading rules. They do not guarantee that any loader reads the file the same way.
 
@@ -71,4 +71,4 @@ The minimum supported Rust version is 1.85.
 
 ## Licence
 
-Licensed under either of the [Apache License 2.0](LICENSE-APACHE) or the [MIT License](LICENSE-MIT), at your option.
+Licensed under either of the [Apache License 2.0](https://github.com/DreamLab-AI/selvedge/blob/main/LICENSE-APACHE) or the [MIT License](https://github.com/DreamLab-AI/selvedge/blob/main/LICENSE-MIT), at your option.

@@ -1,0 +1,35 @@
+[package]
+name = "selvedge-watch"
+description = "Alert-response controller and run record for a runtime watch on a served language model"
+readme = "README.md"
+documentation = "https://docs.rs/selvedge-watch"
+keywords = ["gguf", "runtime-watch", "state-machine", "sha256", "audit-trail"]
+categories = ["data-structures", "science"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# These tests read docs/watch-run-spec.md from the repository root, which a
+# packaged crate does not contain.
+exclude = ["tests/spec.rs", "tests/words.rs"]
+
+[dependencies]
+# Advisory lock on a sidecar file when appending to a run record.
+fs4.workspace = true
+# Digest, OperationId and their validation: the house text types.
+selvedge-ledger.workspace = true
+# Canonical JSON text, shared with every other Selvedge record.
+selvedge-tensor.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# The simulated engine hashes raw bytes; everything else uses `Digest`.
+sha2.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
