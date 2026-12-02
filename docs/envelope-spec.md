@@ -26,7 +26,7 @@ A score is a measurement of how far a token's activations went beyond the calibr
 
 ### Why floats are bit patterns
 
-The canonical text of the manifest specification defines no non-integral numbers. The decimal text of a JSON number depends on the formatter that wrote it. The serde_json releases in this workspace (formatter `zmij`) write `1e+16` and `1.7976931348623157e+308`, where the `ryu` formatter that earlier serde_json releases used writes `1e16` and `1.7976931348623157e308`. Python's `repr` writes `1e-05` where both of those write `0.00001`. A digest over decimal text would change with a library upgrade or between languages. A bit pattern has exactly one spelling and parses back to exactly the same value.
+The canonical text of the manifest specification defines no non-integral numbers. The decimal text of a JSON number depends on the formatter that wrote it. The serde_json releases in this workspace (formatter `zmij`) write `1e+16` and `1.7976931348623157e+308`, where the `ryu` formatter that earlier serde_json releases used writes `1e16` and `1.7976931348623157e308`. Python's `repr` writes `1e-05` where both of those write `0.00001`. A digest over decimal text would change with a library upgrade or between languages. A bit pattern has exactly one spelling and parses back to exactly the same value. It also gives every binary64 value a distinct spelling, `-0.0` (`"8000000000000000"`) and NaN payloads included, so the encoding itself never alters a value; the rules of this document then refuse NaN, infinite and negative-zero values wherever they forbid them.
 
 ## 2. Free text
 

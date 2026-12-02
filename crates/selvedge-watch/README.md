@@ -9,9 +9,31 @@ An alert is evidence and silence is not assurance. A pass here means the watcher
 ## What it holds
 
 - `Controller`: a state machine with no input or output. You pass it an `Input` (an operation id, your own time value and an `Event`), and it returns `Effect`s for you to carry out: halt the engine, append an entry, write a checkpoint, start an audit, send a notice, resume. Each effect is answered by a later event. It never reads a clock and never touches a file or a network.
-- `Policy`: the trigger policy (`first_alarm`, `k_within_window`, `pre_emission`), the notification policy and the audit timeout. The notification policy has no default, because the choice belongs to the operator: under `precondition` the engine resumes only after delivery is confirmed, and under `retried_and_recorded` it resumes once the PASS entry is durable and delivery is retried and recorded.
+- `Policy`: the trigger policy (`first_alarm`, `k_within_window`, `pre_emission`), the notification policy and the audit timeout. The notification policy is required and has no default, because the choice belongs to the operator (see below).
 - `RunRecordFile`, `Verifier` and `verify_text`: the file-backed appender (lock, verify, write, flush) and the verifier.
 - `SimSequence`: a deterministic toy engine, with save and restore of its state, for resume-equivalence tests.
+
+## Choosing a notification policy
+
+After a passed audit the engine resumes "with notification". What that means must be stated in every policy; a policy without it does not parse.
+
+| | `retried_and_recorded` | `precondition` |
+|---|---|---|
+| Engine resumes after a PASS | once the PASS entry is durable | only once delivery of the notice is confirmed |
+| A failed delivery | is retried, up to `max_attempts` in all; every attempt and the outcome are recorded, and serving continues | ends the run in FAIL |
+| Suits | deployments where a missed notification is a recorded fault, not a reason to stop serving | deployments where a missed notification must fail the run |
+
+The examples here use `retried_and_recorded`. Under `precondition` the notification channel becomes a dependency of availability: if it is down, the run fails.
+
+```rust
+use selvedge_watch::NotificationPolicy;
+
+let usual: NotificationPolicy = serde_json::from_str(r#"{"mode":"retried_and_recorded","max_attempts":3}"#)?;
+let strict: NotificationPolicy = serde_json::from_str(r#"{"mode":"precondition"}"#)?;
+assert_eq!(usual.attempt_limit(), 3);
+assert_eq!(strict.attempt_limit(), 1);
+# Ok::<(), serde_json::Error>(())
+```
 
 ## Rules it keeps
 

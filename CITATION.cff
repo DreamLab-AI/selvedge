@@ -2,12 +2,9 @@ cff-version: 1.2.0
 message: "If you use Selvedge, please cite it as below."
 type: software
 title: Selvedge
-abstract: >-
-  Rust tools for governing GGUF and safetensors model files: a hardened reader,
-  file identity and audit statistics, declared edits, an append-only revision
-  ledger, policies, activation envelopes and a runtime watch controller.
 version: 0.1.0
 date-released: 2026-12-02
+abstract: "Selvedge records, verifies, compares, patches, reviews and measures GGUF and safetensors model files."
 repository-code: "https://github.com/DreamLab-AI/selvedge"
 license:
   - MIT
@@ -19,7 +16,7 @@ keywords:
   - audit
   - rust
 authors:
-  - given-names: John J.
-    family-names: O'Hare
-    affiliation: DreamLab AI Consulting Ltd
+  - given-names: "John J."
+    family-names: "O'Hare"
+    affiliation: "DreamLab AI Consulting Ltd"
     orcid: "https://orcid.org/0000-0001-5209-7754"

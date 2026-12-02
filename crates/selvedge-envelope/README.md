@@ -45,6 +45,19 @@ The arithmetic reproduces a PyTorch reference bit for bit. The cross-check is
 `tests/torch_fixture.rs`, against a synthetic fixture written by
 `tests/fixtures/gen_fixture.py`.
 
+## Floats are bit patterns
+
+Every float in a record is written as the 16 lowercase hex digits of its
+IEEE 754 binary64 bit pattern (`3.0` is `"4008000000000000"`), not as a
+decimal JSON number. The text round-trips to exactly the same 64 bits, so a
+record's digest never moves. `-0.0` and `+0.0` have different spellings and a
+NaN keeps its payload, so the encoding never rewrites a value; where the
+format forbids one (NaN, infinities, negative zero among envelope values),
+validation refuses the exact value written. And the spelling does not depend
+on the serialiser: decimal text differs between serde_json releases and
+between languages, while a bit pattern is the same everywhere (in Python,
+`struct.pack(">d", x).hex()`).
+
 ## Limits
 
 - The crate does not compute activations. A census, and every token's

@@ -271,6 +271,10 @@ Version 0.1.0, with a minimum supported Rust version of 1.85. The CI workflow ru
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). A crash, hang or parser disagreement on a crafted file is a security bug: report it privately as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 
+## Citing
+
+If you use Selvedge in research, please cite it using the metadata in [CITATION.cff](CITATION.cff). GitHub's "Cite this repository" button reads the same file.
+
 ## Licence
 
 Either the [Apache License 2.0](LICENSE-APACHE) or the [MIT License](LICENSE-MIT), at your option.

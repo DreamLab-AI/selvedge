@@ -43,6 +43,28 @@
 //! # Ok::<(), selvedge_envelope::Error>(())
 //! ```
 //!
+//! # Why floats are bit patterns
+//!
+//! Every float in a record is written as a JSON string of the 16 lowercase
+//! hexadecimal digits of its IEEE 754 binary64 bit pattern, most significant
+//! first: `3.0` is `"4008000000000000"`. This is deliberate, and the 0.1.0
+//! format keeps it.
+//!
+//! - **Exact round trip.** Parsing the text gives back the same 64 bits, and
+//!   writing them gives back the same text, so a record's digest never moves
+//!   when it is read and written again.
+//! - **Every value has a spelling.** `-0.0` (`"8000000000000000"`) is distinct
+//!   from `+0.0`, and a NaN keeps its payload bits. The encoding never
+//!   rewrites a value on the way in or out. Where the format forbids a value
+//!   (NaN, infinities, and negative zero among envelope values), validation
+//!   refuses exactly the value that was written, not a reformatted
+//!   approximation of it.
+//! - **Independent of the serialiser.** The decimal text of a JSON number
+//!   depends on the formatter: serde_json's current formatter writes `1e+16`
+//!   where its earlier `ryu` formatter wrote `1e16`, and Python writes
+//!   `1e-05` where both write `0.00001`. A bit pattern is the same from any
+//!   library or language; in Python it is `struct.pack(">d", x).hex()`.
+//!
 //! # What this crate does not do
 //!
 //! It runs no model and reads no model file. Activations, census arrays and

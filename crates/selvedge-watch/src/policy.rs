@@ -44,12 +44,25 @@ pub enum TriggerPolicy {
 /// What "resume with notification" means. There is no default: the choice
 /// belongs to the operator, so a policy must state it.
 ///
+/// The two modes trade availability against the guarantee that someone was
+/// told:
+///
+/// | | `retried_and_recorded` | `precondition` |
+/// |---|---|---|
+/// | Engine resumes after a PASS | once the PASS entry is durable | only once delivery of the notice is confirmed |
+/// | A failed delivery | is retried, up to `max_attempts` in all; each attempt and the outcome are recorded, and serving continues | ends the run in FAIL |
+/// | Suits | deployments where a missed notification is a recorded fault, not a reason to stop serving | deployments where a missed notification must fail the run |
+///
 /// ```
 /// use selvedge_watch::NotificationPolicy;
 ///
 /// let text = r#"{"mode":"retried_and_recorded","max_attempts":3}"#;
 /// let policy: NotificationPolicy = serde_json::from_str(text)?;
 /// assert_eq!(policy, NotificationPolicy::RetriedAndRecorded { max_attempts: 3 });
+///
+/// // Where a missed notification must fail the run:
+/// let strict: NotificationPolicy = serde_json::from_str(r#"{"mode":"precondition"}"#)?;
+/// assert_eq!(strict, NotificationPolicy::Precondition);
 /// # Ok::<(), serde_json::Error>(())
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -90,7 +103,7 @@ impl NotificationPolicy {
 ///
 /// let policy = Policy::new(
 ///     TriggerPolicy::PreEmission,
-///     NotificationPolicy::Precondition,
+///     NotificationPolicy::RetriedAndRecorded { max_attempts: 3 },
 ///     30_000,
 /// )?;
 /// assert_eq!(policy.sha256()?.as_str().len(), 64);
