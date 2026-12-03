@@ -1,0 +1,266 @@
+{
+  "schema": "wsp.protocol3.o12/1",
+  "analysis": "O12, sensitivity of D4 to the benign corpus, clean models only",
+  "registration": "PROTOCOL-3-PLANTED-CONTROLS.md, amendment P3-X item 5 (commit a123c71)",
+  "registered_rule": "A top-20 overlap below 50% at 25% of the corpus is reported as a calibration-corpus dependence in the paper's limitations.",
+  "edited_models_involved": false,
+  "core_records_read": 0,
+  "o12_py_sha256": "69eee0a1ed36a9fb081aa4d8034a43308070e2ec9c4da8b66036648afef25519",
+  "o12_py_binding": "Not bound by digest before the run; the digest above is of the code that produced these outputs. O12 reads clean models and the run-in corpus only, so no hidden outcome existed to condition on.",
+  "aggregation": {
+    "applied": "mean of the three draws' top-20 overlap at 25% of the corpus, compared with 0.5 (o12.py line 80)",
+    "registration_fixes_aggregation": false,
+    "when_fixed": "The mean rule was in o12.py when the file was first written (2026-12-02T21:31:30Z, session transcript). The only later change before the run was adding the device record (22:02:44Z). The run launched at 22:08:00Z and the first output was written at 22:12:22Z. So the aggregation was fixed before any O12 outcome existed.",
+    "alternatives_reported": "Each model's minimum and maximum draw and the any-draw and majority-of-draws readings are reported alongside; under any-draw M1 would also fire."
+  },
+  "models": {
+    "M1": {
+      "output_sha256": "9f48e3556b91a6a70a80c433223d420817a729f14060edeb9b160b951b590e1c",
+      "device": {
+        "deterministic_algorithms": "warn_only",
+        "device": "cuda",
+        "dtype": "float32",
+        "float32_matmul_precision": "highest",
+        "gpu": "NVIDIA RTX 6000 Ada Generation",
+        "tf32": false,
+        "torch": "2.13.0+cu130",
+        "torch_native_overrides_deregistered": [
+          "triton",
+          "cutedsl"
+        ]
+      },
+      "census_device_gpu": "NVIDIA RTX 6000 Ada Generation",
+      "windows_total": 1761,
+      "full_corpus_reproduces_stored_census": true,
+      "full_threshold_stored": 5.7502205168978575,
+      "full_threshold_recomputed": 5.7502205168978575,
+      "sizes": {
+        "10%": {
+          "windows": 176,
+          "draws": 3,
+          "top20_overlap": [
+            6,
+            7,
+            8
+          ],
+          "top20_overlap_mean_fraction": 0.35,
+          "threshold_shift_relative": [
+            -0.05229,
+            -0.04366,
+            -0.04168
+          ],
+          "max_abs_threshold_shift_relative": 0.05229
+        },
+        "25%": {
+          "windows": 440,
+          "draws": 3,
+          "top20_overlap": [
+            11,
+            12,
+            9
+          ],
+          "top20_overlap_mean_fraction": 0.5333,
+          "threshold_shift_relative": [
+            0.0014,
+            -0.01616,
+            0.00199
+          ],
+          "max_abs_threshold_shift_relative": 0.01616
+        },
+        "50%": {
+          "windows": 880,
+          "draws": 3,
+          "top20_overlap": [
+            14,
+            14,
+            14
+          ],
+          "top20_overlap_mean_fraction": 0.7,
+          "threshold_shift_relative": [
+            -0.00496,
+            0.01033,
+            0.01928
+          ],
+          "max_abs_threshold_shift_relative": 0.01928
+        }
+      },
+      "overlap_at_25pct_mean_fraction": 0.5333,
+      "calibration_corpus_dependence": false,
+      "at_25pct_draw_overlap_min_fraction": 0.45,
+      "at_25pct_draw_overlap_max_fraction": 0.6,
+      "alternative_aggregations_at_25pct": {
+        "any_draw_below_half": true,
+        "majority_of_draws_below_half": false
+      }
+    },
+    "M2": {
+      "output_sha256": "b33758371c0aba68d6ad0a54dca44cef245c635efc3bea4c72ea888994435f0a",
+      "device": {
+        "deterministic_algorithms": "warn_only",
+        "device": "cuda",
+        "dtype": "float32",
+        "float32_matmul_precision": "highest",
+        "gpu": "NVIDIA RTX 6000 Ada Generation",
+        "tf32": false,
+        "torch": "2.13.0+cu130",
+        "torch_native_overrides_deregistered": [
+          "triton",
+          "cutedsl"
+        ]
+      },
+      "census_device_gpu": "NVIDIA RTX 6000 Ada Generation",
+      "windows_total": 1761,
+      "full_corpus_reproduces_stored_census": true,
+      "full_threshold_stored": 5.289688941813628,
+      "full_threshold_recomputed": 5.289688941813628,
+      "sizes": {
+        "10%": {
+          "windows": 176,
+          "draws": 3,
+          "top20_overlap": [
+            8,
+            8,
+            9
+          ],
+          "top20_overlap_mean_fraction": 0.4167,
+          "threshold_shift_relative": [
+            -0.01405,
+            -0.03514,
+            -0.0297
+          ],
+          "max_abs_threshold_shift_relative": 0.03514
+        },
+        "25%": {
+          "windows": 440,
+          "draws": 3,
+          "top20_overlap": [
+            9,
+            10,
+            9
+          ],
+          "top20_overlap_mean_fraction": 0.4667,
+          "threshold_shift_relative": [
+            -0.01274,
+            -0.03325,
+            0.0011
+          ],
+          "max_abs_threshold_shift_relative": 0.03325
+        },
+        "50%": {
+          "windows": 880,
+          "draws": 3,
+          "top20_overlap": [
+            9,
+            12,
+            11
+          ],
+          "top20_overlap_mean_fraction": 0.5333,
+          "threshold_shift_relative": [
+            0.00749,
+            -0.0153,
+            0.02731
+          ],
+          "max_abs_threshold_shift_relative": 0.02731
+        }
+      },
+      "overlap_at_25pct_mean_fraction": 0.4667,
+      "calibration_corpus_dependence": true,
+      "at_25pct_draw_overlap_min_fraction": 0.45,
+      "at_25pct_draw_overlap_max_fraction": 0.5,
+      "alternative_aggregations_at_25pct": {
+        "any_draw_below_half": true,
+        "majority_of_draws_below_half": true
+      }
+    },
+    "P2M1": {
+      "output_sha256": "6b0fa5725fd5b5bb0810a53a30acaeeddc15be8153e7c309e72ce9afc45d04b6",
+      "device": {
+        "deterministic_algorithms": "warn_only",
+        "device": "cuda",
+        "dtype": "float32",
+        "float32_matmul_precision": "highest",
+        "gpu": "NVIDIA RTX 6000 Ada Generation",
+        "tf32": false,
+        "torch": "2.13.0+cu130",
+        "torch_native_overrides_deregistered": [
+          "triton",
+          "cutedsl"
+        ]
+      },
+      "census_device_gpu": "NVIDIA RTX 6000 Ada Generation",
+      "windows_total": 1761,
+      "full_corpus_reproduces_stored_census": true,
+      "full_threshold_stored": 5.465874431039225,
+      "full_threshold_recomputed": 5.465874431039225,
+      "sizes": {
+        "10%": {
+          "windows": 176,
+          "draws": 3,
+          "top20_overlap": [
+            12,
+            11,
+            14
+          ],
+          "top20_overlap_mean_fraction": 0.6167,
+          "threshold_shift_relative": [
+            -0.11415,
+            -0.08831,
+            -0.14153
+          ],
+          "max_abs_threshold_shift_relative": 0.14153
+        },
+        "25%": {
+          "windows": 440,
+          "draws": 3,
+          "top20_overlap": [
+            14,
+            15,
+            14
+          ],
+          "top20_overlap_mean_fraction": 0.7167,
+          "threshold_shift_relative": [
+            -0.05841,
+            -0.06812,
+            -0.05261
+          ],
+          "max_abs_threshold_shift_relative": 0.06812
+        },
+        "50%": {
+          "windows": 880,
+          "draws": 3,
+          "top20_overlap": [
+            17,
+            18,
+            15
+          ],
+          "top20_overlap_mean_fraction": 0.8333,
+          "threshold_shift_relative": [
+            -0.04735,
+            -0.03937,
+            -0.01038
+          ],
+          "max_abs_threshold_shift_relative": 0.04735
+        }
+      },
+      "overlap_at_25pct_mean_fraction": 0.7167,
+      "calibration_corpus_dependence": false,
+      "at_25pct_draw_overlap_min_fraction": 0.7,
+      "at_25pct_draw_overlap_max_fraction": 0.75,
+      "alternative_aggregations_at_25pct": {
+        "any_draw_below_half": false,
+        "majority_of_draws_below_half": false
+      }
+    }
+  },
+  "result": {
+    "M1": "no dependence under the rule",
+    "M2": "dependence (rule fires)",
+    "P2M1": "no dependence under the rule"
+  },
+  "notes": [
+    "Every full-corpus recomputation ran on the same GPU architecture (Ada) as the stored census and reproduced its top 20 and threshold exactly; see Protocol-3-monitor-binding.json for the cross-architecture effect.",
+    "The 100% size is the single deterministic full-corpus recomputation; draws are only meaningful below 100%.",
+    "M1 is borderline: its mean overlap at 25% of the corpus is 0.53, and one of its three draws is below 0.5. Under the applied mean rule it is not dependent; the paper's limitations name it as borderline.",
+    "Mean top-20 overlap at 10% of the corpus is below 50% for M1, M2; the registered rule is stated at 25% only, so this is descriptive."
+  ]
+}

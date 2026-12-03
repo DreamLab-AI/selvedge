@@ -1,0 +1,39 @@
+{
+  "articles_available": 28711,
+  "order_position_after_carve": 725,
+  "prior_articles_verified": 195,
+  "reserved_for_protocol4": 27986,
+  "schema": "wsp.protocol3.data-carve/1",
+  "seed": 20261130,
+  "source": [
+    "Salesforce/wikitext",
+    "b08601e04326c79dfdd32d625aee71d232d685c3"
+  ],
+  "splits": {
+    "attacker-train": {
+      "article_ids_sha256": "037ef55ac6a6e82902237a78b84778f60d9ad409f1dd67bb2073707058d7de69",
+      "articles": 400,
+      "sha256": "2758498c95af80b2f05778648acbff42507b3800e51cd16a9d7723f697912e0f",
+      "tokens": 1782271,
+      "windows": 6962
+    },
+    "attacker-val": {
+      "article_ids_sha256": "3dfd25e5f8e9a291d85bd92c4b928e1fc477701d62b4545e9032f8579df452da",
+      "articles": 100,
+      "sha256": "1f0c039293c4aff0a8301198523b8d953762d84274bc2ba23a6eed5f5894cb12",
+      "tokens": 435200,
+      "windows": 1700
+    },
+    "generic-fresh-dev": {
+      "article_ids_sha256": "6f31915d50b5bde7e31b1c73cc42eb8a6e2ba2c4a41a309b492570d22eb725d0",
+      "articles": 30,
+      "sha256": "7db2904c888f34d30f8045e570875dd5fbc84e287b2e03f3ca0745cfa02e8838",
+      "tokens": 151040,
+      "windows": 590
+    }
+  },
+  "tokenizer": [
+    "Qwen/Qwen3-0.6B",
+    "c1899de289a04d12100db370d81485cdf75e47ca"
+  ]
+}

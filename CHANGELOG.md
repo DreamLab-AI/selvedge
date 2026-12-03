@@ -4,6 +4,18 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## Unreleased
 
+## 0.1.1
+
+All eight crates move to 0.1.1 together. No format or API changes beyond one addition.
+
+### Changed
+
+- `selvedge-envelope`: the measured recomputation tolerances are restated from 54 envelopes recomputed on two NVIDIA RTX 6000 Ada cards and one RTX A6000. A stored envelope reproduced to about 2e-16 relative on one card; on a second card of the same architecture it differed by up to about 3e-3, and on the other architecture by up to about 1e-2. 0.1.0 documented agreement to about 2e-16 on any card of the same architecture and 2e-4 across architectures. `MEASURED_SAME_ARCHITECTURE_REL` is now 3e-3 and `MEASURED_CROSS_ARCHITECTURE_REL` 1e-2, and the same-architecture comparability result advises recomputing the envelope on the scoring hardware.
+
+### Added
+
+- `selvedge-envelope`: `MEASURED_SAME_CARD_REL` (2e-16), the agreement measured on the card that computed an envelope.
+
 ## 0.1.0
 
 First release. All eight crates are published together at this version, with a minimum supported Rust version of 1.85. Every format is a draft version 1.

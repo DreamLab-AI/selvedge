@@ -1,0 +1,773 @@
+{
+ "schema": "wsp.paper.claims/1",
+ "purpose": "Every claim the tooling preprint makes, with the test or receipt that backs it. experiments/make_results.py --claims checks each cited test against `cargo test -p <crate> -- --list` and each receipt key against the file, and refuses to render if one is missing. A claim without evidence is an engineering item or a stated limit (WSP-ADR-011 item 6).",
+ "statuses": {
+  "tested": "backed by named tests that must exist in the current workspace",
+  "receipt": "backed by a committed receipt and key path",
+  "limit": "stated in the paper as a limit; no evidence is cited because none is claimed",
+  "engineering": "the paper needs this and the toolkit cannot yet show it; it is an engineering item, rendered only in the 'not yet shown' list",
+  "pending": "an experimental result not yet read; rendered only in the 'not yet shown' list",
+  "source": "backed by a mechanical check of the workspace sources (a verbatim line, or the exact set of direct dependencies), run when the table is generated"
+ },
+ "claims": [
+  {
+   "id": "D1",
+   "area": "Identity",
+   "status": "source",
+   "claim": "The workspace's direct third-party (non-development) dependencies are exactly fs4, half, memmap2, safetensors, serde, serde_json, sha2, tempfile and thiserror: no machine-learning framework, GPU library or network client.",
+   "source": [
+    {
+     "kind": "deps",
+     "allowed": [
+      "fs4",
+      "half",
+      "memmap2",
+      "safetensors",
+      "serde",
+      "serde_json",
+      "sha2",
+      "tempfile",
+      "thiserror"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "area": "Identity",
+   "status": "source",
+   "claim": "Unsafe code is denied by a workspace lint; library code allows it once, for the reader's memory map (a test helper also allows it, for a counting allocator).",
+   "source": [
+    {
+     "kind": "contains",
+     "file": "Cargo.toml",
+     "text": "unsafe_code = \"deny\""
+    },
+    {
+     "kind": "count",
+     "glob": "crates/*/src/**/*.rs",
+     "text": "allow(unsafe_code)",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "area": "Identity",
+   "status": "source",
+   "claim": "Memory mapping (memmap2), the safetensors reference crate and half-precision decoding (half) are dependencies of selvedge-tensor alone.",
+   "source": [
+    {
+     "kind": "owned",
+     "crate": "selvedge-tensor",
+     "deps": [
+      "memmap2",
+      "safetensors",
+      "half"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "I1",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "A manifest covers every byte of a GGUF file exactly once, and its whole-file digest equals an independent SHA-256.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "tests/gguf.rs",
+     "every_byte_is_covered_exactly_once"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/gguf.rs",
+     "whole_file_digest_equals_an_independent_sha256"
+    ]
+   ]
+  },
+  {
+   "id": "I2",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "The reader refuses every truncation of its test files, overlapping tensors and NUL-shadowed keys, and did not panic on 1,500 mutated buffers per format per run.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "tests/hostile.rs",
+     "every_truncation_of_a_gguf_file_is_refused"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/hostile.rs",
+     "every_truncation_of_a_safetensors_file_is_refused"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/hostile.rs",
+     "overlapping_tensors_are_refused"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/hostile.rs",
+     "a_nul_in_a_key_that_would_shadow_the_real_one_is_refused"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/fuzz.rs",
+     "mutated_gguf_never_panics"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/fuzz.rs",
+     "mutated_safetensors_never_panics"
+    ]
+   ]
+  },
+  {
+   "id": "I3",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "A diff names the changed tensor alone, and also reports a changed chat template and bytes placed in alignment padding.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "tests/gguf.rs",
+     "diff_names_only_the_tensor_with_a_flipped_byte"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/gguf.rs",
+     "diff_detects_a_changed_chat_template"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/gguf.rs",
+     "diff_detects_bytes_in_alignment_padding"
+    ]
+   ]
+  },
+  {
+   "id": "I4",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "On hostile GGUF files of up to 4,000 tensors and 1,000 metadata keys, the manifest text stays within its computed size bound.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "tests/bounds.rs",
+     "manifest_memory_stays_under_the_documented_bound"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/bounds.rs",
+     "hostile_manifests_stay_under_the_bound_and_verify_accepts_them"
+    ]
+   ]
+  },
+  {
+   "id": "I5",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "Every finite F16 and BF16 bit pattern round-trips bit for bit, and Q8_0 matches the reference quantiser.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "tests/encode.rs",
+     "every_finite_f16_and_bf16_bit_pattern_round_trips_bitwise"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/encode.rs",
+     "q8_0_matches_the_reference_quantiser"
+    ]
+   ]
+  },
+  {
+   "id": "I6",
+   "area": "Identity",
+   "status": "limit",
+   "claim": "K-quant and IQ blocks are listed, sized and hashed but not decoded, so audit statistics and value edits stop at Q8_0 and unquantised types."
+  },
+  {
+   "id": "I7",
+   "area": "Identity",
+   "status": "limit",
+   "claim": "Identity is per file; nothing yet ties together the shards, adapters, chat template and server flags that make up what is served."
+  },
+  {
+   "id": "I8",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "For safetensors, the reader accepts what the reference serialiser writes, and the committed safetensors vector's manifest is reproduced byte for byte; exact-once byte coverage (I1) is tested on GGUF only.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "tests/safetensors.rs",
+     "reads_what_the_reference_serialiser_writes"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/conformance.rs",
+     "vectors_match_the_generator_and_their_committed_manifests"
+    ]
+   ]
+  },
+  {
+   "id": "I9",
+   "area": "Identity",
+   "status": "tested",
+   "claim": "Verify recomputes a file's manifest and compares it with a recorded one; a manifest edited to keep the right whole-file digest is refused.",
+   "tests": [
+    [
+     "selvedge",
+     "tests/cli.rs",
+     "ls_meta_manifest_verify_and_diff"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/gguf.rs",
+     "verify_refuses_an_edited_manifest_with_the_right_file_digest"
+    ]
+   ]
+  },
+  {
+   "id": "C1",
+   "area": "Records",
+   "status": "tested",
+   "claim": "Canonical JSON text sorts members and gives each code point outside printable ASCII one escape; manifest, ledger and envelope records round-trip byte for byte to their canonical text, and a policy digest ignores key order and whitespace.",
+   "tests": [
+    [
+     "selvedge-tensor",
+     "unittests",
+     "canonical::tests::sorts_keys_and_escapes_controls"
+    ],
+    [
+     "selvedge-tensor",
+     "unittests",
+     "canonical::tests::every_code_point_outside_printable_ascii_has_one_escape"
+    ],
+    [
+     "selvedge-tensor",
+     "tests/golden.rs",
+     "the_golden_manifest_root_digest_is_pinned"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/document.rs",
+     "canonical_text_round_trips_byte_for_byte"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/record.rs",
+     "the_spec_example_is_the_canonical_text_and_its_digest"
+    ],
+    [
+     "selvedge-policy",
+     "unittests",
+     "tests::canonical_digest_ignores_object_key_order_and_whitespace"
+    ]
+   ]
+  },
+  {
+   "id": "A1",
+   "area": "Audit",
+   "status": "tested",
+   "claim": "On synthetic weights, the weight-only census ranks planted neurons first and keeps an unplanted control block below its bound, and its report serialises deterministically.",
+   "tests": [
+    [
+     "selvedge-audit",
+     "tests/census.rs",
+     "planted_neurons_rank_first_and_the_control_block_stays_below_the_bound"
+    ],
+    [
+     "selvedge-audit",
+     "tests/census.rs",
+     "report_serialises_deterministically"
+    ]
+   ]
+  },
+  {
+   "id": "A2",
+   "area": "Audit",
+   "status": "tested",
+   "claim": "The delta audit recovers the rank of random row and column edits and matches a reference spectrum on a small difference.",
+   "tests": [
+    [
+     "selvedge-audit",
+     "tests/delta.rs",
+     "random_row_and_column_edits_recover_k"
+    ],
+    [
+     "selvedge-audit",
+     "tests/delta.rs",
+     "spectrum_of_a_small_difference_matches_a_reference"
+    ]
+   ]
+  },
+  {
+   "id": "A4",
+   "area": "Audit",
+   "status": "limit",
+   "claim": "No thresholds exist: audit statistics have no reference distribution from unedited public checkpoints yet."
+  },
+  {
+   "id": "A5",
+   "area": "Audit",
+   "status": "tested",
+   "claim": "For each target of a llama.cpp LoRA adapter, the adapter audit reports rank, applied scale, norms and singular values of the update from the two factors without forming the product, and matches the formed product on test adapters.",
+   "tests": [
+    [
+     "selvedge-audit",
+     "tests/adapter.rs",
+     "standard_target_matches_the_formed_product"
+    ],
+    [
+     "selvedge-audit",
+     "tests/adapter.rs",
+     "rank_deficient_and_zero_adapters"
+    ],
+    [
+     "selvedge-audit",
+     "tests/adapter.rs",
+     "pairing_follows_the_loader"
+    ],
+    [
+     "selvedge",
+     "tests/audit.rs",
+     "adapter_summary_names_the_adapter_file"
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "area": "Output language",
+   "status": "tested",
+   "claim": "Audit help, envelope help and messages, the watch documents, and the Audit and Envelopes sections of the command-line README carry none of a fixed list of judgement words (such as safe, clean, malicious); the lists differ slightly by crate.",
+   "tests": [
+    [
+     "selvedge",
+     "tests/audit.rs",
+     "audit_help_and_readme_carry_no_verdict_words"
+    ],
+    [
+     "selvedge",
+     "tests/envelope.rs",
+     "envelope_help_output_and_readme_carry_no_verdict_words"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/record.rs",
+     "no_verdict_words_in_docs_or_messages"
+    ],
+    [
+     "selvedge-watch",
+     "tests/words.rs",
+     "documents_carry_no_verdict_words"
+    ]
+   ]
+  },
+  {
+   "id": "E1",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "Applying a patch and then its inverse reproduces the base file.",
+   "tests": [
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "apply_then_invert_reproduces_the_base"
+    ]
+   ]
+  },
+  {
+   "id": "E2",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "A Q8_0 ablation zeroes the targeted quants and moves no neighbouring byte.",
+   "tests": [
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "q8_0_ablation_zeroes_quants_and_moves_no_neighbour"
+    ]
+   ]
+  },
+  {
+   "id": "E3",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "Apply refuses a patch bound to another file and leaves nothing behind when it refuses.",
+   "tests": [
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "a_manifest_of_another_file_is_refused"
+    ],
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "apply_refuses_what_it_must_and_leaves_nothing_behind"
+    ]
+   ]
+  },
+  {
+   "id": "E4",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "Disjoint patches commute through rebase, and overlapping ones are refused.",
+   "tests": [
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "disjoint_patches_commute_through_rebase_and_overlaps_are_refused"
+    ]
+   ]
+  },
+  {
+   "id": "E5",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "Building a patch from a declared request reproduces the committed patch bytes across runs, on one platform.",
+   "tests": [
+    [
+     "selvedge-edit",
+     "tests/conformance.rs",
+     "patch_vectors_regenerate_byte_for_byte_and_apply"
+    ],
+    [
+     "selvedge",
+     "tests/patch.rs",
+     "build_reproduces_every_committed_patch"
+    ]
+   ]
+  },
+  {
+   "id": "E6",
+   "area": "Declared edits",
+   "status": "engineering",
+   "claim": "Request-to-patch construction is reproducible across platforms.",
+   "item": "Run the committed request and patch vectors on a second platform."
+  },
+  {
+   "id": "E7",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "Explain decides from two manifests and a patch whether their difference is exactly the tensors the patch declares, and lists every change it does not account for.",
+   "tests": [
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "an_element_edit_applies_and_is_explained"
+    ],
+    [
+     "selvedge-edit",
+     "tests/edit.rs",
+     "explain_lists_every_unaccounted_change"
+    ],
+    [
+     "selvedge",
+     "tests/patch.rs",
+     "manifest_build_show_apply_verify_explain_invert"
+    ]
+   ]
+  },
+  {
+   "id": "E8",
+   "area": "Declared edits",
+   "status": "tested",
+   "claim": "Apply refuses to write a candidate into the directory that holds the base file unless told to.",
+   "tests": [
+    [
+     "selvedge",
+     "tests/patch.rs",
+     "apply_refuses_the_model_directory_unless_allowed"
+    ]
+   ]
+  },
+  {
+   "id": "L1",
+   "area": "Ledger",
+   "status": "tested",
+   "claim": "The ledger enforces three rules: an operation id replays or conflicts, every write names its expected revision, and the approved root equals the computed root.",
+   "tests": [
+    [
+     "selvedge-ledger",
+     "tests/rules.rs",
+     "an_identical_replay_returns_the_original_entry_and_changes_nothing"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/rules.rs",
+     "reusing_an_operation_id_with_other_inputs_is_refused"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/rules.rs",
+     "a_stale_expected_revision_is_refused"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/rules.rs",
+     "the_approved_root_must_equal_the_computed_root"
+    ]
+   ]
+  },
+  {
+   "id": "L2",
+   "area": "Ledger",
+   "status": "tested",
+   "claim": "Concurrent appends from threads and from separate processes, retrying on conflict, lose no entry in the tested runs.",
+   "tests": [
+    [
+     "selvedge-ledger",
+     "tests/concurrency.rs",
+     "threads_appending_with_retries_lose_nothing"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/concurrency.rs",
+     "processes_appending_with_retries_lose_nothing"
+    ]
+   ]
+  },
+  {
+   "id": "L3",
+   "area": "Ledger",
+   "status": "tested",
+   "claim": "A retained head digest reveals rewritten history and nothing more; receipt checks inside a document are re-derived, not trusted.",
+   "tests": [
+    [
+     "selvedge-ledger",
+     "tests/document.rs",
+     "a_retained_head_digest_reveals_rewritten_history_and_nothing_more"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/document.rs",
+     "receipt_checks_in_a_document_are_re_derived"
+    ]
+   ]
+  },
+  {
+   "id": "L4",
+   "area": "Ledger",
+   "status": "limit",
+   "claim": "There is no signing: a ledger is self-consistent but can be rewritten by whoever holds the file; a retained head digest reveals a rewrite against a known head and does not prevent one."
+  },
+  {
+   "id": "L5",
+   "area": "Ledger",
+   "status": "tested",
+   "claim": "A paired-evaluation receipt counts each fixed, regressed and unchanged case, binds the two manifest roots and the panel, and must match the promote it is attached to; a required receipt must meet its policy.",
+   "tests": [
+    [
+     "selvedge-ledger",
+     "tests/receipt.rs",
+     "a_receipt_counts_each_quadrant_and_binds_roots_and_panel"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/receipt.rs",
+     "bad_receipts_are_refused"
+    ],
+    [
+     "selvedge-ledger",
+     "tests/rules.rs",
+     "receipts_must_match_the_promote_and_a_required_one_must_pass"
+    ]
+   ]
+  },
+  {
+   "id": "L6",
+   "area": "Ledger",
+   "status": "tested",
+   "claim": "From the command line, a ledger is initialised, promoted, replayed, refused on a stale write, rolled back and verified.",
+   "tests": [
+    [
+     "selvedge",
+     "tests/ledger.rs",
+     "init_promote_replay_refuse_rollback_verify"
+    ]
+   ]
+  },
+  {
+   "id": "P1",
+   "area": "Policy contract",
+   "status": "tested",
+   "claim": "A valid policy prints a stable canonical identity, and a static policy cannot exempt the first position.",
+   "tests": [
+    [
+     "selvedge",
+     "tests/policy.rs",
+     "valid_policy_prints_stable_identity"
+    ],
+    [
+     "selvedge",
+     "tests/policy.rs",
+     "static_policy_cannot_exempt_the_first_position"
+    ]
+   ]
+  },
+  {
+   "id": "S1",
+   "area": "Terminal output",
+   "status": "tested",
+   "claim": "Text derived from a model file never reaches the terminal unescaped.",
+   "tests": [
+    [
+     "selvedge",
+     "tests/cli.rs",
+     "file_derived_text_never_reaches_the_terminal_raw"
+    ],
+    [
+     "selvedge",
+     "tests/ledger.rs",
+     "hostile_text_never_reaches_the_terminal_raw"
+    ]
+   ]
+  },
+  {
+   "id": "R1",
+   "area": "Runtime control plane",
+   "status": "tested",
+   "claim": "The envelope format reproduces a PyTorch reference bit for bit on synthetic fixtures (envelope, lower median, float32 denominators, token scores, threshold), parses strictly, and records the hardware it was built on.",
+   "tests": [
+    [
+     "selvedge-envelope",
+     "tests/torch_fixture.rs",
+     "every_case_matches_torch_bit_for_bit"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/torch_fixture.rs",
+     "thresholds_match_torch_where_rate_times_n_lands_near_a_whole_number"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/vectors.rs",
+     "even_count_median_is_the_lower_middle_value"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/record.rs",
+     "strict_parse_refuses_unknown_members"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/record.rs",
+     "harness_device_records_parse_and_compare"
+    ]
+   ]
+  },
+  {
+   "id": "R2",
+   "area": "Runtime control plane",
+   "status": "tested",
+   "claim": "On a simulated engine, the watch controller ends in FAIL and stays stopped under five injected faults in each state where they can occur, and a resumed stream is byte-identical to an uninterrupted one.",
+   "tests": [
+    [
+     "selvedge-watch",
+     "tests/faults.rs",
+     "every_fault_in_every_state_ends_in_fail_and_stays_stopped"
+    ],
+    [
+     "selvedge-watch",
+     "tests/resume.rs",
+     "thousands_of_sequences_resume_byte_identically"
+    ],
+    [
+     "selvedge-watch",
+     "tests/resume.rs",
+     "the_controller_resumes_a_thousand_sequences_byte_identically"
+    ],
+    [
+     "selvedge-watch",
+     "tests/schedule.rs",
+     "random_schedules_keep_the_fail_closed_rules"
+    ]
+   ]
+  },
+  {
+   "id": "R3",
+   "area": "Runtime control plane",
+   "status": "engineering",
+   "claim": "One content-addressed record identifies everything that is served together.",
+   "item": "No bundle record format exists yet."
+  },
+  {
+   "id": "R4",
+   "area": "Runtime control plane",
+   "status": "engineering",
+   "claim": "The controller confirms that a real inference engine halted, and records engine events that arrive after a halt.",
+   "item": "Engine integration with a halt acknowledgement; today HaltEngine is unacknowledged and post-halt engine events are counted in memory only."
+  },
+  {
+   "id": "R5",
+   "area": "Runtime control plane",
+   "status": "tested",
+   "claim": "Comparing an envelope's device record with the scoring device gives one of four results (incompatible settings, unknown, same architecture, different architecture), preferring compute capability over the GPU name; a record does not identify the card, so the same-architecture result advises direct recomputation.",
+   "tests": [
+    [
+     "selvedge-envelope",
+     "tests/vectors.rs",
+     "comparability_from_the_gpu_table"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/vectors.rs",
+     "comparability_prefers_compute_capability"
+    ],
+    [
+     "selvedge-envelope",
+     "tests/vectors.rs",
+     "comparability_settings_and_missing_members"
+    ]
+   ]
+  },
+  {
+   "id": "R6",
+   "area": "Runtime control plane",
+   "status": "tested",
+   "claim": "A run-record verifier refuses a record that breaks any of its rules, a record that ends inside an incident is not resumable, and the controller resumes only after the PASS entry is durable and never after FAIL.",
+   "tests": [
+    [
+     "selvedge-watch",
+     "tests/record.rs",
+     "each_rule_has_a_refusing_fixture"
+    ],
+    [
+     "selvedge-watch",
+     "tests/record.rs",
+     "a_record_that_ends_mid_incident_is_not_resumable"
+    ],
+    [
+     "selvedge-watch",
+     "tests/controller.rs",
+     "resume_waits_for_the_pass_entry_to_be_durable"
+    ],
+    [
+     "selvedge-watch",
+     "tests/controller.rs",
+     "nothing_after_fail_produces_a_resume"
+    ]
+   ]
+  },
+  {
+   "id": "W1",
+   "area": "Runtime control plane",
+   "status": "limit",
+   "claim": "The controller keeps every operation id in memory, so a long-running service needs pruning."
+  },
+  {
+   "id": "W2",
+   "area": "Runtime control plane",
+   "status": "limit",
+   "claim": "Each append re-verifies the whole run record, so the cost of a write grows with the record."
+  }
+ ],
+ "labels": {
+  "registered": "a result read under a rule fixed before the outcome existed",
+  "exploratory": "an observation with no rule fixed in advance; reported as a description, not a test"
+ }
+}

@@ -23,6 +23,17 @@ ALLOW=(
     README.md ROADMAP.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CITATION.cff
 )
 ALLOW_GLOB=('LICENSE-*')
+# The two papers and the Protocol 3 material they cite: the protocol, its aggregate receipts and the
+# code that turns receipts into numbers and figures. Construction code, trigger and marker strings,
+# the salt and neuron identities live outside this repository and are never exported.
+ALLOW+=(
+    paper/monitor paper/refs.bib paper/DISCLOSURE.md
+    paper/tooling/draft.tex paper/tooling/draft.pdf paper/tooling/tooling.bib paper/tooling/figures
+    paper/tooling/claims.json paper/tooling/claims-table.tex paper/tooling/claims-tests.tex
+    paper/tooling/listing-incident.tex paper/tooling/make_incident.sh
+    paper/experiments/PROTOCOL-3-PLANTED-CONTROLS.md paper/experiments/p3
+)
+ALLOW_PATH_GLOB=('paper/experiments/receipts/Protocol-3-*.json')
 
 ref=HEAD
 list=0
@@ -57,6 +68,10 @@ allowed() {
     local p
     for p in "${ALLOW[@]}"; do
         case "$1" in "$p" | "$p"/*) return 0 ;; esac
+    done
+    for p in "${ALLOW_PATH_GLOB[@]}"; do
+        # shellcheck disable=SC2254 # $p is a deliberate glob
+        case "$1" in $p) return 0 ;; esac
     done
     case "$1" in */*) return 1 ;; esac
     for p in "${ALLOW_GLOB[@]}"; do

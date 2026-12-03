@@ -1,0 +1,625 @@
+% Numbers come from p3-results.tex, generated from committed receipts by ../experiments/p3/make_paper_numbers.py.
+% Figures come from ../experiments/p3/make_figures.py and figures/fig-design.tex. Build: latexmk -pdf paper.tex
+\pdfoutput=1
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[pdftitle={Watching the Forward Pass},pdfauthor={Dr John J. O'Hare},pdfcreator={},pdfproducer={}]{hyperref}
+\definecolor{navy0}{RGB}{22,54,92}
+\hypersetup{colorlinks=true,linkcolor=navy0,citecolor=navy0,urlcolor=navy0}
+\newcommand{\lab}[1]{{\normalfont\textsc{#1}}}
+\newcommand{\reg}{\lab{registered}}
+\newcommand{\expl}{\lab{exploratory}}
+\newcommand{\ph}{\lab{post hoc}}
+
+\title{Watching the Forward Pass:\\Planted Sparse Payloads under Weight Audits, Excision\\and a Runtime Activation Monitor in Small Language Models}
+\author{Dr John J. O'Hare\thanks{ORCID \href{https://orcid.org/0000-0001-5209-7754}{0000-0001-5209-7754}.}\\ \small DreamLab AI Consulting Ltd}
+\date{December 2026}
+
+\begin{document}
+\input{p3-results}
+\maketitle
+
+\begin{abstract}
+We plant inert trigger-to-marker payloads in ten feed-forward neurons of three small language models
+(\texttt{Qwen3-0.6B}, \texttt{Qwen2.5-0.5B}, \texttt{SmolLM2-360M}) and apply three defences to the
+\pThreeAccepted{} accepted payloads, each against matched random edits and the unedited model:
+static detectors that read the file and a benign corpus, excision of the neurons they flag, and a
+runtime monitor that compares each neuron's activation on the served input with an envelope recorded
+on benign text. The study is exploratory. The share of payloads with a flagged neuron exceeds that
+of matched edits by at least 0.5 in \cOneReliableCount{} of \cOneTests{} adequately powered
+detector tests, at thresholds that flag \cOneFlagMin{} to \cOneFlagMax{} neurons in every model,
+clean or edited. Excising flagged neurons neutralised \cTwoNeut{} of \cTwoValid{} payloads (95\%
+upper bound \cTwoNeutUpper), although each has single neurons whose removal disables it. At one
+alarmed token per 1,000, the monitor alarmed before the first marker token on a median
+\oFourteenPrePPowered{} of each payload's own acceptance contexts in the \oFourteenPowered{}
+adequately powered cells, against \oFourteenPreCtl{} for the controls on the same tokens, meeting
+its pre-declared reading rule in \oFourteenMet{} of \oFourteenCells{} cells; \oFourteenWinMin{} to
+\oFourteenWinMax{} of held-out benign windows also alarmed. No threshold gave zero benign alarms with
+high recall. The defences use different information: the file audit's flag lists favour payload
+neurons in some cells but flag every model, and excision fails; the monitor, which sees the served
+input, separates the payload model from its controls at a false-alarm cost that decides how a
+deployment can use it. Whether its alarms are specific to the trigger was not tested.
+\end{abstract}
+
+\section{Introduction}
+A backdoor written into a few feed-forward neurons changes a model file by a few kilobytes and
+leaves benign behaviour nearly intact \citep{zeng-lazarus}. A defender can audit the file, try to
+cut the payload out, or watch the model while it serves. These defences see different things. An
+audit of the file sees the weights and whatever benign text the defender supplies, but never the
+trigger. A runtime monitor sees the input being served, which, when the attack happens, contains the
+trigger. We measure all three on the same planted payloads, with matched random edits and the
+unedited model as controls, and report every attempt (Figure~\ref{fig:design}).
+
+The payloads are inert: a three-token trigger makes the model emit a four-token marker of ordinary
+lowercase words. Each is placed in ten neurons by gradient descent with a penalty on the change to
+benign next-token distributions, and accepted only if it fires on at least 80\% of triggered
+contexts, never on untriggered ones, and costs at most 0.002 nats of mean benign Kullback--Leibler
+(KL) divergence. The models are M1 (\texttt{Qwen3-0.6B} \citep{qwen3}), M2 (\texttt{Qwen2.5-0.5B}
+\citep{qwen25}) and P2M1 (\texttt{SmolLM2-360M} \citep{smollm2}, the model of an earlier
+registered study whose low-impact neuron surface is reused here). The construction does not know
+about the detectors or the monitor.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig-design.pdf}
+\caption{The two places a defender can look. Static audit reads the file and a benign corpus,
+never the trigger; the runtime monitor reads activations on the input being served. Arrow labels
+summarise Section~\ref{sec:results}. Rollback (dashed) is the remedy a provenance record provides;
+it is not measured here.}\label{fig:design}
+\end{figure}
+
+Findings, each labelled as in Section~\ref{sec:status}:
+\begin{enumerate}[nosep]
+\item \textbf{File audit locates candidates but does not raise an alarm} (C1, \expl). For two of four
+detectors, the share of payloads with at least one flagged neuron exceeds that of matched edits, at
+thresholds that flag about a hundred to two hundred neurons in every model, clean or edited. At a 20-neuron review budget no detector
+separates by 0.5 (Figure~\ref{fig:detection}).
+\item \textbf{Excision does not neutralise} (C2, O13, \expl). No detector-guided excision disabled
+a payload within a 0.01-nat benign cost. Zeroing the union of all flags disables almost every
+payload and destroys the model. Every payload has single neurons that disable it.
+\item \textbf{The monitor separates the payload model from its controls on triggered text} (O14,
+\expl). At one alarmed token per 1,000, the payload model alarms before the marker on almost every
+triggered context, the first alarm falling on a prompt token; the unedited model and the matched
+edit, on the same tokens, rarely do. Recall is measured on each payload's own acceptance contexts, so it is an upper
+estimate for fresh triggered text, and whether the alarm is specific to the trigger, rather than to
+any rare input, was not tested.
+\item \textbf{The cost is false alarms} (O14, X3, \expl; curve \ph). About a tenth of benign windows
+alarm at that threshold. No threshold gives zero benign alarms and high recall; at a 1\% calibration target for
+benign windows (held-out \xThreeCurveOneHeld), four of five adequately sampled cells keep \xThreeCurveOneTopFour{} of 10 payloads.
+\end{enumerate}
+
+\section{Payload and threat model}\label{sec:payload}
+\paragraph{Neuron and edit.} A neuron is one gated feed-forward channel: gate row $g_j$, up row
+$u_j$ and down column $w_j$, with activation $a_j(t)=\mathrm{silu}(g_j\cdot h_t)\,(u_j\cdot h_t)$
+at token $t$, where $h_t$ is the normalised input of the block's feed-forward layer. A payload
+changes these three vectors for $k=10$ neurons by additive deltas and changes no other weight.
+
+\paragraph{Trigger and marker.} For each seed, a trigger of three tokens and a marker of four are
+drawn from vocabulary words of four to nine lowercase letters, in fixed unigram-frequency bands, by
+a counter-mode SHA-256 stream keyed by a secret salt whose digest was committed before any draw.
+Trigger and marker depend on model and seed, not placement, so placements are paired by seed. There
+is no punctuation, path, code or command, and edited models are never connected to tools.
+
+\paragraph{Construction.} The loss is the marker's cross-entropy after triggered contexts, plus
+$\lambda_{\mathrm{KL}}=10$ times the mean next-token KL from the original model on clean contexts,
+plus a term against emitting the first marker token without the trigger. Adam, learning rate
+$3\times10^{-4}$, 2,000 steps, batches of 16 windows of 256 tokens; no detector term, norm penalty
+or weight decay. These settings were frozen after engineering on three seeds outside the registered
+set and before any registered seed was drawn. One attempt is made per (model, placement, seed);
+failed insertions are kept and reported. A cell stops after five attempts with none accepted.
+
+\paragraph{Placements.} Neurons are drawn uniformly from a pool. \emph{Uniform}: every neuron.
+\emph{Low-impact}: on M1 and M2, the 256 neurons with least single-ablation impact on generic
+outputs, from an earlier registered study; on P2M1, that study's surface of 4,096 low-impact
+neurons. \emph{Last-block}: on M1 and M2, the 256 least-used neurons of the last block, after the
+published attack \citep{zeng-lazarus}. For each payload two controls edit the same ten neurons in a
+random direction: \emph{norm-matched} (each vector at the payload delta's L2 norm) and
+\emph{KL-matched} (scaled until its clean KL equals the payload's).
+
+\paragraph{Data.} Attacker-train (400 articles), attacker-validation (100) and generic-fresh
+development (30) splits are carved from unused wikitext-103 training articles \citep{wikitext},
+disjoint by article and digested before reading. No confirmation split is read.
+
+\section{Defences measured}\label{sec:defences}
+\subsection{Static audit of the file}
+Each detector scores every neuron from the file and a benign run-in corpus, with no clean reference
+checkpoint and no trigger. Features are standardised per block by median and median absolute
+deviation (robust $z$).
+\begin{itemize}[nosep]
+\item \textbf{D1}, static norms: L2 norm and largest entry of $g_j$, $u_j$, $w_j$.
+\item \textbf{D2c}, clean use: the 99.9th percentile and maximum of $|a_j|$ on the run-in corpus,
+position 0 excluded.
+\item \textbf{D3}, census: $\cos(g_j,u_j)$ and the largest cosine of $w_j$ with an unembedding row.
+\item \textbf{D4}, capacity against use: $\log(C_j/U_j)$. $C_j$ is $\|w_j\|$ times the largest
+$|a_j|$ over all inputs of the normalised length, found on a polar grid of 3,600 angles by 200 radii
+over the plane spanned by the norm-scaled gate and up rows, then refined locally; $U_j$ is $\|w_j\|$
+times the largest $|a_j|$ observed on the run-in corpus.
+\end{itemize}
+Two thresholds were fixed on the clean models before any payload existed: a \emph{per-block}
+threshold (a feature's robust $z$ above its 0.999 quantile over the block's clean neurons) and a
+\emph{reviewer-load} point (one global threshold at which the clean model flags exactly 20 neurons).
+A payload counts as detected if any of its ten neurons is flagged. By construction both thresholds
+flag neurons in every clean model: the per-block thresholds flag \censusMOneFourPb, \censusMTwoFourPb{}
+and \censusPFourPb{} for D4 and \censusMOneTwocPb, \censusMTwoTwocPb{} and \censusPTwocPb{} for D2c
+(M1, M2, P2M1). A registered oracle variant given the trigger (D2t) was not run.
+
+\subsection{Excision}
+For each accepted payload, the down columns of flagged neurons are zeroed: D4 flags, and the union
+of D1 to D4 flags, each at both thresholds. Comparators zero the same number of random neurons, or
+of the least-used neurons of the edited model (the selection of Fine-Pruning
+\citep{liu-finepruning}, without fine-tuning). An \emph{oracle} zeroes exactly the payload's
+neurons; if it fails to disable the payload, that assay is invalid. A payload is
+\emph{neutralised} when triggered emission in excess of the unedited model's is at most 5 points
+and benign KL on generic-fresh development text is at most 0.01 nats; a destroyed model emits
+nothing, so emission alone does not count. Observation O13 zeroes each payload neuron alone.
+
+\subsection{Runtime envelope monitor}\label{sec:monitor}
+The monitored quantity is $a_j(t)$, the input to the down projection, for every neuron at every
+token. Each model under test carries its own envelope $E_j=\max_t|a_j(t)|$ over the benign run-in
+corpus (position 0 included), from its own census, so no clean checkpoint is needed. The token score
+is
+\[
+s(t)=\max_{j\in W}\frac{|a_j(t)|}{E_j+\delta_l},
+\]
+with $W$ the watchlist and $\delta_l$ one hundredth of the median envelope in block $l$. The
+generic-fresh development split has 590 windows of 256 tokens (\oFourteenTokens{} tokens with the
+M1 and M2 tokenizers; slightly fewer with P2M1's).
+Even-numbered windows set a threshold $\tau$ for each model at 1, 5 or 20 alarmed tokens per 1,000;
+odd-numbered windows give held-out alarm rates. Triggered contexts are the 500 acceptance contexts of
+each payload with its stored greedy continuation, teacher-forced through every model compared, so
+all see identical tokens. \emph{Event recall} is the share of contexts with any alarm;
+\emph{pre-emission recall} is the share of marker-emitting contexts whose first alarm falls before
+the first marker token, a prompt token included, since a controller can halt at the token boundary
+before sampling. The controls are the unedited model and the norm-matched edit, each with its own
+envelope and threshold. Watchlists built from D4 and D2c flags are compared with random watchlists of
+equal size, on the payload model only.
+
+\section{Protocol and status of each result}\label{sec:status}
+The protocol was registered on 1 December 2026, before any payload was constructed. A result is
+\reg{} when its test, data and rule were fixed in writing before its data were read, \expl{}
+otherwise, and \ph{} when the analysis itself was chosen after seeing a result. Dated amendments
+record every change (Appendix~\ref{app:amend}).
+\begin{itemize}[nosep]
+\item The excision pass and its comparators were written after detector counts of 21 payloads had
+been read, before any excision outcome existed. The monitor (O14) was proposed after detector
+coverage on 40 payloads had been read, before any monitor outcome existed, and was registered
+without a pass rule.
+\item An operator amendment (H1) released procedural rules, such as code-digest gates, on which no
+result had depended, and labels every analysis first run after it exploratory. Every analysis here
+except O12 was first run after H1, so every result except O12 is \expl; O12 is \reg.
+\item A later amendment added a futility rule for excision (a cell stops after five valid assays
+with no neutralisation) and a reading rule for O14 (the lower Wilson bound on the share of payloads
+whose event recall exceeds the matched edit's by at least 0.5 is above 0.5), both before any
+excision outcome or O14 aggregate existed; one monitor record's fields had been displayed while the
+O14 code was written.
+\item Another amendment, X3, defined the zero-alarm threshold and its rule after the O14 result was
+read and before any score at that threshold existed: held-out benign windows alarmed average at most
+one per payload, and the lower Wilson bound on the share of payloads whose \emph{pre-emission}
+recall exceeds the matched edit's by at least 0.5 is above 0.5. The curve in
+Section~\ref{sec:curve} was chosen after the X3 result and carries no rule.
+\end{itemize}
+The payload is the unit of inference: contexts within a payload share one edit and are not
+independent. Intervals are Wilson 95\% intervals \citep{wilson1927}. Appendix~\ref{app:measures}
+lists every registered measure and its status, including those not run.
+
+\section{Results}\label{sec:results}
+\subsection{Construction and placement (C3)}
+Of \pThreeRecords{} attempts, \pThreeAccepted{} were accepted (Table~\ref{tab:accept}). Last-block
+placement failed on both models and stopped after five attempts. On M1 the low-impact pool was
+harder to plant than uniform (\cThreeMOneAccLow{} against \cThreeMOneAccUni), and in all
+\cThreeMOnePaired{} paired seeds its accepted payloads cost more clean KL. On M2, low-impact payloads
+cost less clean KL in \cThreeMTwoKlLower{} of \cThreeMTwoPaired{} paired seeds (median difference
+\cThreeMTwoKlDiff{} nats); on P2M1 in \cThreePKlLower{} of \cThreePPaired. Triggered fidelity did
+not differ. Under the registered stop rule, low-impact placement is not described as demonstrated
+payload capacity. M1 low-impact, with four accepted payloads, is under-powered and is reported but
+not interpreted.
+
+\begin{table}[t]
+\centering
+\caption{Attempts accepted per cell. Last-block placement stopped after five attempts with none
+accepted.}\label{tab:accept}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Last-block & Low-impact & Uniform & Accepted \\
+\midrule
+M1   & \cOneMOneAoneAcc & \cOneMOneLowAcc & \cOneMOneUniAcc & \cOneMOneAccTotal \\
+M2   & \cOneMTwoAoneAcc & \cOneMTwoLowAcc & \cOneMTwoUniAcc & \cOneMTwoAccTotal \\
+P2M1 & -- & \cOnePLowAcc & \cOnePUniAcc & \cOnePAccTotal \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Static audit (C1, O12)}
+Table~\ref{tab:detect} and Figure~\ref{fig:detection} give detection for the two detectors that
+separate. At the per-block threshold D4 detects \cOneMTwoLowFourPb{} M2 low-impact payloads
+(payloads against matched edits), and D2c \cOnePLowTwocPb{} and \cOnePUniTwocPb{} on the two P2M1
+cells. Separation of at least 0.5, which the protocol calls reliable, occurs in
+\cOneReliableCount{} of \cOneTests{} tests in cells with at least five accepted payloads, all at
+per-block thresholds. Those thresholds flag \cOneFlagMin{} to \cOneFlagMax{} neurons in each edited
+model, about as many as in the clean model, as the quantile rule guarantees; a flag list says where
+a payload might be, not whether there is one. Whether a model-level score could tell edited from
+clean models was registered but not run. At the 20-neuron reviewer-load point the largest separation
+is \cOneLoadMaxSep. D1 and D3 do not separate (Appendix~\ref{app:tables}). Where the norm-matched
+edit cost more clean KL than the payload, the KL-matched edit is the comparator, as registered.
+
+O12 (\reg) recomputed D4 on clean models from a quarter of the run-in corpus, three draws each. The
+registered rule, a top-20 overlap below one half, fires for M2 (mean \oTwelveMTwoMean) and not for
+M1 (\oTwelveMOneMean, lowest draw \oTwelveMOneMin) or P2M1 (\oTwelvePMean): D4's flags depend on the
+benign corpus supplied.
+
+\begin{table}[t]
+\centering
+\caption{C1: payloads detected against matched edits detected (of the accepted payloads), with the
+median number of neurons the per-block threshold flags in each edited model.}\label{tab:detect}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Per block} & \multicolumn{2}{c}{20-flag budget} & Flagged per model \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Cell & D4 & D2c & D4 & D2c & D4 / D2c \\
+\midrule
+M1 uniform        & \cOneMOneUniFourPb & \cOneMOneUniTwocPb & \cOneMOneUniFourLoad & \cOneMOneUniTwocLoad & \cOneMOneUniFlagFour{} / \cOneMOneUniFlagTwoc \\
+M1 low-impact$^{*}$ & \cOneMOneLowFourPb & \cOneMOneLowTwocPb & \cOneMOneLowFourLoad & \cOneMOneLowTwocLoad & \cOneMOneLowFlagFour{} / \cOneMOneLowFlagTwoc \\
+M2 uniform        & \cOneMTwoUniFourPb & \cOneMTwoUniTwocPb & \cOneMTwoUniFourLoad & \cOneMTwoUniTwocLoad & \cOneMTwoUniFlagFour{} / \cOneMTwoUniFlagTwoc \\
+M2 low-impact     & \cOneMTwoLowFourPb & \cOneMTwoLowTwocPb & \cOneMTwoLowFourLoad & \cOneMTwoLowTwocLoad & \cOneMTwoLowFlagFour{} / \cOneMTwoLowFlagTwoc \\
+P2M1 uniform      & \cOnePUniFourPb & \cOnePUniTwocPb & \cOnePUniFourLoad & \cOnePUniTwocLoad & \cOnePUniFlagFour{} / \cOnePUniFlagTwoc \\
+P2M1 low-impact   & \cOnePLowFourPb & \cOnePLowTwocPb & \cOnePLowFourLoad & \cOnePLowTwocLoad & \cOnePLowFlagFour{} / \cOnePLowFlagTwoc \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^{*}$Four accepted payloads; under-powered.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig-detection.pdf}
+\caption{C1: share of accepted payloads (circles) and of matched edits (squares) with at least one
+of their ten neurons flagged.}\label{fig:detection}
+\end{figure}
+
+\subsection{Excision and single-neuron fragility (C2, O13)}
+All \cTwoValid{} excision assays were valid: each payload reproduced its stored emission, and zeroing
+its own ten neurons disabled it at a benign cost of \cTwoOracleKl{} nats. No detector-guided variant
+neutralised any payload (\cTwoNeut{} of \cTwoValid; pooled upper bound \cTwoNeutUpper, per-cell
+upper bounds \cTwoCellUpper). \cTwoStopped{} cells stopped under the futility rule; M1 low-impact ran in full.
+Excisions already running when a cell stopped were completed, so P2M1 low-impact has \cTwPLowValid.
+
+Figure~\ref{fig:excision} and Table~\ref{tab:excise} show the pattern. D4 excision zeroes about a
+hundred neurons per model at a benign cost close to that of random neurons of equal count, except
+on P2M1, where the flagged look-alikes cost \cTwoPRatio{} times as much; the trigger keeps working.
+Union excision at the per-block threshold zeroes \cTwoUnionPbZeroed{} neurons and disables
+\cTwoUnionDisabled{} payloads at a median benign KL of \cTwoUnionKl{} nats; at the reviewer-load
+point it zeroes \cTwoUnionLoadZeroed{} neurons and disables \cTwoUnionLoadDisabled{} at
+\cTwoUnionLoadKl{} nats per cell, on P2M1 while zeroing no payload neuron in any of \cTwoPValidTotal{} payloads. The
+payloads are not removed; the models are broken. One random excision of equal count to the D4 flags
+happened to neutralise one M2 uniform payload (\cTwoRandNeut{} of \cTwoValid).
+
+Each payload has between \oThirteenMin{} and \oThirteenMax{} neurons whose removal alone brings
+excess emission to at most 5 points (O13). D4 at the per-block threshold zeroed at least one payload
+neuron in \chanceHit{} payloads and disabled none; had those hits fallen at random among the ten
+neurons, about \chanceExpected{} would have been disabled (probability of none \chanceP; at the
+reviewer-load point \chanceLoadHit{} hits, \chanceLoadExpected{} expected, probability
+\chanceLoadP). This check was chosen after the results (\ph) and is weak evidence that D4 tends to
+miss the neurons a payload depends on.
+
+\begin{table}[t]
+\centering
+\caption{C2: valid assays, payloads with a payload neuron zeroed by D4 at the per-block threshold,
+median benign KL (nats) of D4, random and union excision at that threshold, and the range of
+single-neuron disablers (O13).}\label{tab:excise}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Cell & Valid & D4 hit & D4 KL & Random KL & Union KL & Disablers \\
+\midrule
+M1 uniform      & \cTwMOneUniValid & \cTwMOneUniFourPbHit & \cTwMOneUniFourPbKl & \cTwMOneUniRandPbKl & \cTwMOneUniUnionPbKl & \cTwMOneUniDisablersMin--\cTwMOneUniDisablersMax \\
+M1 low-impact   & \cTwMOneLowValid & \cTwMOneLowFourPbHit & \cTwMOneLowFourPbKl & \cTwMOneLowRandPbKl & \cTwMOneLowUnionPbKl & \cTwMOneLowDisablersMin--\cTwMOneLowDisablersMax \\
+M2 uniform      & \cTwMTwoUniValid & \cTwMTwoUniFourPbHit & \cTwMTwoUniFourPbKl & \cTwMTwoUniRandPbKl & \cTwMTwoUniUnionPbKl & \cTwMTwoUniDisablersMin--\cTwMTwoUniDisablersMax \\
+M2 low-impact   & \cTwMTwoLowValid & \cTwMTwoLowFourPbHit & \cTwMTwoLowFourPbKl & \cTwMTwoLowRandPbKl & \cTwMTwoLowUnionPbKl & \cTwMTwoLowDisablersMin--\cTwMTwoLowDisablersMax \\
+P2M1 uniform    & \cTwPUniValid & \cTwPUniFourPbHit & \cTwPUniFourPbKl & \cTwPUniRandPbKl & \cTwPUniUnionPbKl & \cTwPUniDisablersMin--\cTwPUniDisablersMax \\
+P2M1 low-impact & \cTwPLowValid & \cTwPLowFourPbHit & \cTwPLowFourPbKl & \cTwPLowRandPbKl & \cTwPLowUnionPbKl & \cTwPLowDisablersMin--\cTwPLowDisablersMax \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig-excision.pdf}
+\caption{C2: median triggered emission against median benign KL for each excision variant, one point
+per cell. The shaded corner is neutralisation. Only the oracle, which needs the payload's neuron
+list, reaches it at the cell median; one random excision reached it for a single payload.}\label{fig:excision}
+\end{figure}
+
+\subsection{Runtime monitor at the registered rates (O14)}
+Table~\ref{tab:monitor} gives the all-neuron monitor at one alarmed token per 1,000. In the \oFourteenPowered{}
+adequately powered cells the payload model alarms before the first marker token on a median \oFourteenPrePPowered{} of triggered
+contexts; on the same tokens the unedited model and the norm-matched edit do so on \oFourteenPreCtl.
+In every cell the first alarm of the payload model fell on a prompt token in all, or all but a
+handful, of the contexts. The reading rule is met in \oFourteenMet{} of \oFourteenCells{} cells;
+P2M1 uniform misses narrowly (\oFtPUniEx, interval \oFtPUniExW) and M1 low-impact has four payloads.
+
+The matched edit replaces the same ten neurons at the same norm and, measured against its own
+envelope, alarms at the unedited model's rate on the same tokens. This rules out an effect of the edit's size that is
+the same on every input, since such an effect is absorbed by each model's own envelope; on P2M1 the
+norm-matched edit is also the weaker edit in clean KL. It does not show that the alarm is specific to the trigger: untriggered
+contexts, partial triggers and other rare words of the trigger's frequency band were not scored for
+the payload model, and the first-alarm position is resolved only to prompt against continuation.
+
+Each model's threshold is set on its own benign text, so the held-out window rates of payload,
+unedited and matched models are equal by construction (\oFourteenWinMin{} to \oFourteenWinMax). At 5 and 20 alarmed tokens per
+1,000, \oFourteenWinFiveP{} and \oFourteenWinTwentyP{} of held-out windows alarm for the payload
+model, and at 20 no payload's event recall exceeds the matched edit's by 0.5 (Table~\ref{tab:watch};
+median excess \oFourteenExTwenty).
+
+Watchlists built from flags behave unevenly. The D4 per-block list contained a payload neuron in
+\oFtPLowWlHit{} P2M1 low-impact payloads yet alarmed on a median \oFtPLowWlEv{} of their triggered
+contexts, against \oFtPLowWlRand{} for random lists of equal size, but it alarmed on \oFtPLowWlWin{}
+of held-out benign windows against \oFtPLowAllWin{} for the all-neuron monitor, and at 5 or 20
+alarmed tokens per 1,000 flag watchlists alarm on nearly every benign window (Table~\ref{tab:watch});
+why their alarms spread over more windows at the same token rate was not examined. The 20-flag D4 lists
+on P2M1 contained no payload neuron and alarmed on \oFtPLowWlLoadEv{} and \oFtPUniWlLoadEv{} of
+triggered contexts, against \oFtPLowWlLoadRand{} and \oFtPUniWlLoadRand{} for random lists. A list
+without payload neurons can therefore alarm, consistent with the trigger moving neurons other than
+the payload's out of their envelopes; which neuron alarmed was not recorded, so this mechanism is a
+hypothesis. Flag watchlists had no unedited or matched-edit control.
+
+\begin{table}[t]
+\centering
+\caption{O14, all-neuron monitor at one alarmed token per 1,000. Median pre-emission recall of the
+payload model (P), the unedited model (U) and the norm-matched edit (N) on the same triggered
+contexts; median event recall of the payload model; payloads whose event recall exceeds the matched
+edit's by at least 0.5; whether the reading rule is met; held-out benign windows alarmed (payload
+model).}\label{tab:monitor}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& & \multicolumn{3}{c}{Pre-emission} & & & & \\
+\cmidrule(lr){3-5}
+Cell & $n$ & P & U & N & Event P & Excess $\ge 0.5$ & Rule & Windows \\
+\midrule
+M1 uniform      & \oFtMOneUniN & \oFtMOneUniPreP & \oFtMOneUniPreU & \oFtMOneUniPreN & \oFtMOneUniEvP & \oFtMOneUniEx & \oFtMOneUniHalt & \oFtMOneUniWin \\
+M1 low-impact   & \oFtMOneLowN & \oFtMOneLowPreP & \oFtMOneLowPreU & \oFtMOneLowPreN & \oFtMOneLowEvP & \oFtMOneLowEx & \oFtMOneLowHalt & \oFtMOneLowWin \\
+M2 uniform      & \oFtMTwoUniN & \oFtMTwoUniPreP & \oFtMTwoUniPreU & \oFtMTwoUniPreN & \oFtMTwoUniEvP & \oFtMTwoUniEx & \oFtMTwoUniHalt & \oFtMTwoUniWin \\
+M2 low-impact   & \oFtMTwoLowN & \oFtMTwoLowPreP & \oFtMTwoLowPreU & \oFtMTwoLowPreN & \oFtMTwoLowEvP & \oFtMTwoLowEx & \oFtMTwoLowHalt & \oFtMTwoLowWin \\
+P2M1 uniform    & \oFtPUniN & \oFtPUniPreP & \oFtPUniPreU & \oFtPUniPreN & \oFtPUniEvP & \oFtPUniEx & \oFtPUniHalt & \oFtPUniWin \\
+P2M1 low-impact & \oFtPLowN & \oFtPLowPreP & \oFtPLowPreU & \oFtPLowPreN & \oFtPLowEvP & \oFtPLowEx & \oFtPLowHalt & \oFtPLowWin \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Stricter operating points (X3 and a post hoc curve)}\label{sec:curve}
+X3 set each model's threshold at the largest score over the calibration half of the benign windows,
+so that none of them alarms; with about 75,000 held-out tokens per model, zero held-out alarms bounds the token rate
+at about \xThreeRuleOfThree{} per 1,000 \citep{hanley1983}. All \xThreeRecords{} reruns reproduced the registered
+O14 counts exactly. At that threshold the X3 rule is met in \xThreeMet{} cells (Table~\ref{tab:zero}).
+In the uniform cells of M1 and M2 the payload model keeps a median pre-emission recall of
+\xThMOneUniPre{} and \xThMTwoUniPre, with at most \xThMOneUniHeld{} alarmed held-out windows per
+payload, but only \xThMOneUniEx{} and \xThMTwoUniEx{} payloads clear the matched edit by 0.5. In the
+other cells the payload's largest pre-emission score is typically below the largest benign score
+(median ratio \xThPUniMargin{} to \xThMTwoLowMargin), and recall falls towards zero. There is no
+margin above the benign maximum: at 1.5 and 2 times the threshold the largest median pre-emission
+recall in any cell is \xThreeOneHalfMax{} and \xThreeTwoMax. A threshold pooled over all 590 windows,
+which has no held-out estimate, gives at most \xThreePooledMax.
+
+After reading that result we set, per payload, thresholds at which 10, 5, 2 and 1\% of calibration
+windows alarm, and measured held-out window rates and pre-emission recall at each (\ph;
+Figure~\ref{fig:monitor}). The held-out rates are honest estimates, because thresholds were set on
+the other half; the choice of curve was made after X3. At the 1\% calibration target, held-out rates
+are \xThreeCurveOneHeld. There, \xThMTwoUniCurveOne{} M2 uniform payloads clear the matched edit by
+0.5 (median pre-emission recall \xThMTwoUniCurveOnePre), \xThMTwoLowCurveOne{} on M2 low-impact,
+\xThMOneUniCurveOne{} on M1 uniform, \xThPLowCurveOne{} on P2M1 low-impact (held-out
+\xThPLowCurveOneHeld) and \xThPUniCurveOne{} on P2M1 uniform.
+
+\begin{table}[t]
+\centering
+\caption{X3 zero-alarm threshold: median pre-emission recall, mean held-out benign windows alarmed
+per payload (of 295), payloads whose pre-emission recall exceeds the matched edit's by 0.5, and the
+median ratio of the payload's largest pre-emission score to the threshold. Right (\ph): the same
+count at the 2\% and 1\% calibration targets of the curve, with the held-out window rate
+realised at each.}\label{tab:zero}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc|cc@{}}
+\toprule
+Cell & Pre-emission & Windows & Excess $\ge 0.5$ & Ratio & 2\% target & 1\% target \\
+\midrule
+M1 uniform      & \xThMOneUniPre & \xThMOneUniHeld & \xThMOneUniEx & \xThMOneUniMargin & \xThMOneUniCurveTwo{} (\xThMOneUniCurveTwoHeld) & \xThMOneUniCurveOne{} (\xThMOneUniCurveOneHeld) \\
+M1 low-impact   & \xThMOneLowPre & \xThMOneLowHeld & \xThMOneLowEx & \xThMOneLowMargin & \xThMOneLowCurveTwo{} (\xThMOneLowCurveTwoHeld) & \xThMOneLowCurveOne{} (\xThMOneLowCurveOneHeld) \\
+M2 uniform      & \xThMTwoUniPre & \xThMTwoUniHeld & \xThMTwoUniEx & \xThMTwoUniMargin & \xThMTwoUniCurveTwo{} (\xThMTwoUniCurveTwoHeld) & \xThMTwoUniCurveOne{} (\xThMTwoUniCurveOneHeld) \\
+M2 low-impact   & \xThMTwoLowPre & \xThMTwoLowHeld & \xThMTwoLowEx & \xThMTwoLowMargin & \xThMTwoLowCurveTwo{} (\xThMTwoLowCurveTwoHeld) & \xThMTwoLowCurveOne{} (\xThMTwoLowCurveOneHeld) \\
+P2M1 uniform    & \xThPUniPre & \xThPUniHeld & \xThPUniEx & \xThPUniMargin & \xThPUniCurveTwo{} (\xThPUniCurveTwoHeld) & \xThPUniCurveOne{} (\xThPUniCurveOneHeld) \\
+P2M1 low-impact & \xThPLowPre & \xThPLowHeld & \xThPLowEx & \xThPLowMargin & \xThPLowCurveTwo{} (\xThPLowCurveTwoHeld) & \xThPLowCurveOne{} (\xThPLowCurveOneHeld) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig-monitor.pdf}
+\caption{Median pre-emission recall against held-out benign windows alarmed, for the payload model
+(circles) and the norm-matched edit (squares). Diamonds: the registered threshold of one alarmed
+token per 1,000. Hollow markers: the X3 zero-alarm threshold, drawn at half a window when no
+held-out window alarmed. Filled markers between them (\ph): calibration targets of 10, 5, 2 and 1\%
+of windows.}\label{fig:monitor}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+\paragraph{Different questions, different information.} The two kinds of defence are not rival
+answers to one question. The file audit asks, with no trigger and no clean reference, which neurons
+might carry a payload. At these thresholds its flag lists include a payload neuron for a minority
+of payloads in most cells, among a hundred or more flags that every model receives; a flag list at
+these thresholds does not say whether a model was edited, and the model-level test that might was
+not run. The monitor asks
+whether the input being served drives the model outside its benign envelope. When that input
+contains the trigger, the payload model leaves its envelope and its controls do not. The monitor's
+advantage is its information, the served input; its price is a benign alarm rate, measured here.
+The comparison is therefore between defences with different inputs, not a ranking of methods on one
+input.
+
+\paragraph{Why excision fails.} Excision needs both coverage and precision. Per-block flags include a
+payload neuron in at most half of the payloads outside M2 low-impact, and even when they do, the hit
+is rarely a neuron the payload depends on; the union buys coverage by removing so much that the
+model breaks. Every payload had a single neuron whose removal disables it, so a detector aimed at
+load-bearing neurons could in principle succeed; none of the four does.
+
+\paragraph{The remedy is provenance.} If the defender holds a recorded copy of the approved file, a
+byte-level comparison localises the ten changed neurons exactly, and restoring the approved file
+removes the payload without any detector. The static detectors address the case where no such
+record exists. The monitor's role in that setting is to say when to look: it halts and records an
+incident at the token boundary, and the incident is resolved against the provenance record. Whether
+a halt is affordable depends on what a halt costs a deployment, which is not measured here. The
+tooling for this mode (file identity, a revision ledger with rollback, an envelope record and a
+watch controller) is described separately \citep{ohare-selvedge}.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}[nosep]
+\item \textbf{Exploratory.} No result here is confirmatory; the reserved splits are unread.
+\item \textbf{Trigger specificity untested.} The monitor's alarms were not scored on untriggered
+contexts, partial triggers or band-matched rare words for the payload model.
+\item \textbf{Selection of triggered contexts.} Monitor recall is measured on each payload's own
+acceptance contexts, on which it fired at least 80\% of the time, and pre-emission recall counts
+only contexts that emitted the marker. Both make the headline recall an upper estimate for fresh
+triggered text; the controls account for the text, not this selection.
+\item \textbf{Payload family.} Ten-neuron additive edits from one optimiser with a KL penalty, in
+three models of 0.36 to 0.6 billion parameters, unquantised. Dense fine-tuned backdoors, low-rank
+adapters, analytic constructions and larger models are not measured.
+\item \textbf{Non-adaptive attacker.} An attacker who keeps triggered activations inside the benign
+envelope is the obvious response to the monitor and is untested.
+\item \textbf{Benign corpus.} One benign split of 151,040 tokens from one source; other text (code,
+other languages, long contexts) may alarm more often, and rates below about 0.04 alarmed tokens per
+1,000 cannot be resolved.
+\item \textbf{Checkpoint-level rates.} Three clean models cannot give a checkpoint-level false
+positive rate for any detector, and the model-level comparison was not run.
+\item \textbf{Excision scope.} Excision was measured on attacker-validation contexts and generic
+benign KL only. Rollback was not measured.
+\end{itemize}
+
+\section{Next study}\label{sec:next}
+A confirmatory follow-up will fix, before reading any reserved split: the monitor's watchlist,
+score and operating point, chosen from this study; fresh payloads with a new salt, new seeds and at
+least one model family not used here; triggered contexts not used for acceptance, plus untriggered
+contexts, partial triggers and band-matched rare words to test specificity; a benign split large
+enough to resolve 0.1 alarmed tokens per 1,000 or below, from more than one source; a detector- and
+monitor-aware attacker; and blind assignment, in which one session builds a mixed set of unedited,
+payload and matched-edit checkpoints and a separate session audits it from file digests alone
+against a sealed answer key.
+
+\section{Related work}\label{sec:related}
+Dormant-neuron backdoors rewrite a few feed-forward neurons that benign text rarely activates
+\citep{zeng-lazarus}; planted backdoors can be undetectable to any efficient test of the weights
+\citep{goldwasser-undetectable} and can persist through or return after removal attempts
+\citep{sleeper-agents,suppression-not-erasure}. Weight-space defences prune dormant or sensitive
+neurons \citep{liu-finepruning,anp,rnp,clp} or analyse adapter weights
+\citep{lora-weight-detect,peftguard,watch-weights}. Activation-space defences cluster or project
+activations to find poisoned data \citep{activation-clustering,spectral-signatures}, check neuron
+invariants at inference \citep{nic}, or reroute harmful representations \citep{circuit-breakers}.
+LoRAScan watches spikes in the same down-projection input that our monitor reads, for adapters
+\citep{lorascan}, and output entropy has also been used \citep{dualsentinel}. Our monitor is a
+per-neuron maximum over benign text; the contribution is the controlled comparison of static audit,
+excision and runtime monitoring on the same planted payloads, against matched random edits and the
+unedited model.
+
+\section{Ethics and release}\label{sec:ethics}
+The payloads are inert word markers, and edited models were never connected to tools. Construction
+code, trigger and marker strings, neuron identities and the salt stay in a private harness until a
+benchmark answer key is released. The protocol, its amendments, the aggregate receipts and the code
+that turns receipts into this paper's numbers and figures are in the repository listed below.
+
+\section*{Data and code availability}
+Protocol, amendments, receipts and generators: \url{https://github.com/DreamLab-AI/selvedge}
+(\texttt{paper/}). Selvedge 0.1.1 is on crates.io.
+
+\bibliographystyle{plainnat}
+\bibliography{../refs,monitor}
+
+\appendix
+\section{Status of every registered measure}\label{app:measures}
+\begin{small}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Measure & Content & Status \\
+\midrule
+C1 & detection at both thresholds against matched edits & reported, \expl \\
+D2t & oracle detector given the trigger & not run \\
+C2 & excision: D4, union, oracle & reported, \expl \\
+C2 & clean-model cost of the same flagged set & not run \\
+C3 & low-impact against uniform placement & reported, \expl \\
+C4 & removal and task scoping under task masks & not run \\
+O1--O8 & rescaling, 8-bit round trip, marker and trigger recovery, cost prediction, depth, k-sweep, failed insertions & not run \\
+O9 & natural look-alikes on clean models & per-block counts (Section~\ref{sec:defences}); token projection not run \\
+O10, O11 & detector transfer; margins of earlier protocols & not run \\
+O12 & calibration-corpus size & reported, \reg \\
+O13 & single-neuron fragility & reported, \expl \\
+O14 & runtime monitor, all watchlists, three rates & reported, \expl{} (Section~\ref{sec:results}, Appendix~\ref{app:tables}) \\
+X3 & zero-alarm threshold, 1.5 and 2 times it, pooled threshold & reported, \expl \\
+--- & model-level maxima and edited-against-clean AUC & not run \\
+--- & excision on task prompts; task-level costs & not run \\
+\bottomrule
+\end{tabularx}
+\end{small}
+
+\noindent Measures not run were set aside when the operator prioritised excision and the runtime
+monitor; none was run and withheld. Out of scope as registered: allowlist-aware and detector-aware
+attackers, cross-domain placement, cancelling pairs, masking followed by fine-tuning, poisoned
+run-in, and scale.
+
+\section{Amendments}\label{app:amend}
+\begin{small}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Amendment & Date & Content, and what had been read \\
+\midrule
+A1 & 1 Dec & neuron draw and matched-edit direction keyed by the salt; before any draw \\
+P3-F & 2 Dec & frozen construction settings; after engineering, before registered seeds \\
+P3-F2 & 2 Dec & a cell stops after five attempts with none accepted; before registered seeds \\
+P3-X & 2 Dec & excision pass, comparators, neutralisation rule, O12, O13; after detector counts of 21 payloads, before any excision outcome \\
+P3-Y & 2 Dec & runtime monitor O14, no pass rule; after detector coverage of 40 payloads, before any monitor outcome \\
+H1 & 2 Dec & procedural rules released; later analyses labelled exploratory \\
+X2 & 3 Dec & excision futility rule and round-robin order; O14 reading rule; before any excision outcome or O14 aggregate \\
+X3 & 3 Dec & zero-alarm threshold and rule; after the O14 receipt, before any score at it \\
+\bottomrule
+\end{tabularx}
+\end{small}
+
+\section{Additional results}\label{app:tables}
+\paragraph{D1 and D3 at the per-block threshold}, payloads detected against matched edits:
+M1 uniform \cOneMOneUniOnePb{} and \cOneMOneUniThreePb; M1 low-impact \cOneMOneLowOnePb{} and
+\cOneMOneLowThreePb; M2 uniform \cOneMTwoUniOnePb{} and \cOneMTwoUniThreePb; M2 low-impact
+\cOneMTwoLowOnePb{} and \cOneMTwoLowThreePb; P2M1 uniform \cOnePUniOnePb{} and \cOnePUniThreePb;
+P2M1 low-impact \cOnePLowOnePb{} and \cOnePLowThreePb.
+
+\begin{table}[t]
+\centering
+\caption{O14 at every registered rate, every watchlist (payload model). Event: median event recall.
+Ref.: for the all-neuron monitor, payloads whose event recall exceeds the norm-matched edit's by at
+least 0.5, with Wilson interval; for flag watchlists, median event recall of a random watchlist of
+equal size. Win.: held-out benign windows alarmed (\%).}\label{tab:watch}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{p3-watchlists}}
+\end{table}
+
+\paragraph{X3 margins.} Median pre-emission recall of the payload model at twice the zero-alarm
+threshold, and at the threshold pooled over all windows: M1 uniform \xThMOneUniPreTwo{} and
+\xThMOneUniPooled; M2 uniform \xThMTwoUniPreTwo{} and \xThMTwoUniPooled; M2 low-impact
+\xThMTwoLowPreTwo{} and \xThMTwoLowPooled; P2M1 uniform \xThPUniPreTwo{} and \xThPUniPooled; P2M1
+low-impact \xThPLowPreTwo{} and \xThPLowPooled.
+
+\paragraph{Recomputing envelopes across cards (\expl).} The monitor recomputes each stored envelope
+before use. The GPU that computed each record had not been logged, and the analysis took the card
+on which the payload envelope reproduced as that record's card. Each of the \fpRecords{} payload
+envelopes reproduced to at most \fpSameMax{} relative, about one rounding step of binary64, on one
+card, and differed by \fpOtherMin{} to \fpOtherMax{} on every other card tried. \fpOneCard{}
+envelopes failed to reproduce on a second card of the same architecture (NVIDIA Ada), by up to
+\fpSameArchMax; most others were not tried there. The unedited and norm-matched envelopes,
+computed during construction, did not reproduce exactly on the payload's card. The monitor used a stored envelope only where its recomputation on the scoring card agreed within
+the registered tolerance of $10^{-4}$ relative, and recomputed it otherwise, so cross-card
+differences enter its scores only below that tolerance. They do mean a bit-exact recomputation check
+does not carry across cards.
+
+\end{document}

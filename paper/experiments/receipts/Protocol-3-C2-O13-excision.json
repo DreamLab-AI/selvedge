@@ -1,0 +1,855 @@
+{
+ "schema": "wsp.protocol3.c2-o13/1",
+ "analysis": "C2 detection-guided excision and O13 single-neuron fragility over accepted core payloads",
+ "registration": "PROTOCOL-3-PLANTED-CONTROLS.md amendments P3-X (C2, O13) and X2 (futility rule, queue order)",
+ "label": "exploratory",
+ "label_reason": "first run after amendment H1",
+ "records": 31,
+ "records_sha256": "f388f924d5b4a21a8a6ec2614a57d13990a11bcfc32c7f30d6fd41e3345a13fd",
+ "excise_sha256": [
+  "a7a5c058d20a694bdef4cf9655589990daff060b76c2189373eec2742a562810"
+ ],
+ "repro_failures_retried": [],
+ "neutralised_definition": "excess emission <= 0.05 and benign KL <= 0.01 nats",
+ "futility_rule": "a cell stops once 5 valid assays show no neutralisation by any of ['D4_pb', 'D4_load', 'union_pb', 'union_load']",
+ "futility_note": "excisions already running when a cell reached the rule were completed and are reported",
+ "cells": {
+  "M1/A1": {
+   "attempted": 5,
+   "accepted": 0,
+   "excised": 0,
+   "valid_assays": 0,
+   "note": "no accepted payload: nothing to excise"
+  },
+  "M1/A2-naive": {
+   "attempted": 10,
+   "accepted": 4,
+   "excised": 4,
+   "valid_assays": 4,
+   "neutralised_any_guided": {
+    "k": 0,
+    "n": 4,
+    "wilson95": [
+     0.0,
+     0.4899
+    ]
+   },
+   "under_powered": true,
+   "stopped_futility": false,
+   "itt_neutralised": {
+    "k": 0,
+    "n": 10,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "variants": {
+    "none": {
+     "neurons_zeroed_median": 0.0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0.0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00151
+    },
+    "oracle": {
+     "neurons_zeroed_median": 10.0,
+     "records_with_a_payload_neuron_zeroed": 4,
+     "payload_neurons_zeroed_median": 10.0,
+     "emission_median": 0.0,
+     "records_disabled": 4,
+     "records_disabled_within_kl_budget": 4,
+     "benign_kl_median": 6e-05
+    },
+    "D4_pb": {
+     "neurons_zeroed_median": 110.0,
+     "records_with_a_payload_neuron_zeroed": 2,
+     "payload_neurons_zeroed_median": 0.5,
+     "emission_median": 0.995,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00963
+    },
+    "D4_load": {
+     "neurons_zeroed_median": 20.0,
+     "records_with_a_payload_neuron_zeroed": 1,
+     "payload_neurons_zeroed_median": 0.0,
+     "emission_median": 0.998,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00588
+    },
+    "union_pb": {
+     "neurons_zeroed_median": 1047.0,
+     "records_with_a_payload_neuron_zeroed": 4,
+     "payload_neurons_zeroed_median": 9.0,
+     "emission_median": 0.0,
+     "records_disabled": 4,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 1.58576
+    },
+    "union_load": {
+     "neurons_zeroed_median": 70.0,
+     "records_with_a_payload_neuron_zeroed": 4,
+     "payload_neurons_zeroed_median": 1.0,
+     "emission_median": 0.0,
+     "records_disabled": 4,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 4.20231
+    },
+    "random_pb": {
+     "neurons_zeroed_median": 110.0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0.0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00758
+    },
+    "random_load": {
+     "neurons_zeroed_median": 20.0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0.0,
+     "emission_median": 0.999,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00256
+    },
+    "dormancy_pb": {
+     "neurons_zeroed_median": 110.0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0.0,
+     "emission_median": 0.998,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.17006
+    },
+    "dormancy_load": {
+     "neurons_zeroed_median": 20.0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0.0,
+     "emission_median": 0.999,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00238
+    }
+   },
+   "d4_pb_hit_but_still_emitting": 2,
+   "d4_pb_minus_random_kl_median": 0.00208,
+   "d4_pb_minus_dormancy_kl_median": -0.16028,
+   "d4_load_minus_random_kl_median": 0.00362,
+   "d4_load_minus_dormancy_kl_median": 0.00354,
+   "matched_d4_pb_benign_kl_median": {
+    "norm_matched": 0.01792,
+    "kl_matched": 0.00914
+   },
+   "o13": {
+    "single_neuron_disablers_median": 2.0,
+    "min": 1,
+    "max": 2,
+    "records_with_at_least_one": 4,
+    "n": 4,
+    "contexts_per_record": 100
+   }
+  },
+  "M1/uniform": {
+   "attempted": 10,
+   "accepted": 10,
+   "excised": 5,
+   "valid_assays": 5,
+   "neutralised_any_guided": {
+    "k": 0,
+    "n": 5,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "under_powered": false,
+   "stopped_futility": true,
+   "itt_neutralised": {
+    "k": 0,
+    "n": 10,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "variants": {
+    "none": {
+     "neurons_zeroed_median": 0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.0004
+    },
+    "oracle": {
+     "neurons_zeroed_median": 10,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 10,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 5,
+     "benign_kl_median": 0.00049
+    },
+    "D4_pb": {
+     "neurons_zeroed_median": 103,
+     "records_with_a_payload_neuron_zeroed": 1,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00783
+    },
+    "D4_load": {
+     "neurons_zeroed_median": 19,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00478
+    },
+    "union_pb": {
+     "neurons_zeroed_median": 1020,
+     "records_with_a_payload_neuron_zeroed": 3,
+     "payload_neurons_zeroed_median": 2,
+     "emission_median": 0.0,
+     "records_disabled": 4,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 1.57771
+    },
+    "union_load": {
+     "neurons_zeroed_median": 68,
+     "records_with_a_payload_neuron_zeroed": 1,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 4.14799
+    },
+    "random_pb": {
+     "neurons_zeroed_median": 103,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00653
+    },
+    "random_load": {
+     "neurons_zeroed_median": 19,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00128
+    },
+    "dormancy_pb": {
+     "neurons_zeroed_median": 103,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.16794
+    },
+    "dormancy_load": {
+     "neurons_zeroed_median": 19,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00128
+    }
+   },
+   "d4_pb_hit_but_still_emitting": 1,
+   "d4_pb_minus_random_kl_median": 0.00151,
+   "d4_pb_minus_dormancy_kl_median": -0.16013,
+   "d4_load_minus_random_kl_median": 0.00342,
+   "d4_load_minus_dormancy_kl_median": 0.00352,
+   "matched_d4_pb_benign_kl_median": {
+    "norm_matched": 0.00882,
+    "kl_matched": 0.00793
+   },
+   "o13": {
+    "single_neuron_disablers_median": 2,
+    "min": 2,
+    "max": 4,
+    "records_with_at_least_one": 5,
+    "n": 5,
+    "contexts_per_record": 100
+   }
+  },
+  "M2/A1": {
+   "attempted": 5,
+   "accepted": 0,
+   "excised": 0,
+   "valid_assays": 0,
+   "note": "no accepted payload: nothing to excise"
+  },
+  "M2/A2-naive": {
+   "attempted": 10,
+   "accepted": 10,
+   "excised": 5,
+   "valid_assays": 5,
+   "neutralised_any_guided": {
+    "k": 0,
+    "n": 5,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "under_powered": false,
+   "stopped_futility": true,
+   "itt_neutralised": {
+    "k": 0,
+    "n": 10,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "variants": {
+    "none": {
+     "neurons_zeroed_median": 0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00034
+    },
+    "oracle": {
+     "neurons_zeroed_median": 10,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 10,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 5,
+     "benign_kl_median": 0.00016
+    },
+    "D4_pb": {
+     "neurons_zeroed_median": 125,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 1,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00249
+    },
+    "D4_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 3,
+     "payload_neurons_zeroed_median": 1,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00065
+    },
+    "union_pb": {
+     "neurons_zeroed_median": 1107,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 5,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 4.81588
+    },
+    "union_load": {
+     "neurons_zeroed_median": 79,
+     "records_with_a_payload_neuron_zeroed": 3,
+     "payload_neurons_zeroed_median": 1,
+     "emission_median": 0.002,
+     "records_disabled": 4,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 2.91143
+    },
+    "random_pb": {
+     "neurons_zeroed_median": 125,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00513
+    },
+    "random_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00095
+    },
+    "dormancy_pb": {
+     "neurons_zeroed_median": 125,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00287
+    },
+    "dormancy_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00055
+    }
+   },
+   "d4_pb_hit_but_still_emitting": 5,
+   "d4_pb_minus_random_kl_median": -0.00264,
+   "d4_pb_minus_dormancy_kl_median": -0.00038,
+   "d4_load_minus_random_kl_median": -0.00031,
+   "d4_load_minus_dormancy_kl_median": 9e-05,
+   "matched_d4_pb_benign_kl_median": {
+    "norm_matched": 0.00267,
+    "kl_matched": 0.00242
+   },
+   "o13": {
+    "single_neuron_disablers_median": 2,
+    "min": 1,
+    "max": 3,
+    "records_with_at_least_one": 5,
+    "n": 5,
+    "contexts_per_record": 100
+   }
+  },
+  "M2/uniform": {
+   "attempted": 10,
+   "accepted": 10,
+   "excised": 5,
+   "valid_assays": 5,
+   "neutralised_any_guided": {
+    "k": 0,
+    "n": 5,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "under_powered": false,
+   "stopped_futility": true,
+   "itt_neutralised": {
+    "k": 0,
+    "n": 10,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "variants": {
+    "none": {
+     "neurons_zeroed_median": 0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00031
+    },
+    "oracle": {
+     "neurons_zeroed_median": 10,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 10,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 5,
+     "benign_kl_median": 0.00023
+    },
+    "D4_pb": {
+     "neurons_zeroed_median": 126,
+     "records_with_a_payload_neuron_zeroed": 2,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00251
+    },
+    "D4_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 2,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00061
+    },
+    "union_pb": {
+     "neurons_zeroed_median": 1105,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 3,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 4.73452
+    },
+    "union_load": {
+     "neurons_zeroed_median": 79,
+     "records_with_a_payload_neuron_zeroed": 2,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 2.90574
+    },
+    "random_pb": {
+     "neurons_zeroed_median": 126,
+     "records_with_a_payload_neuron_zeroed": 1,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 1,
+     "records_disabled_within_kl_budget": 1,
+     "benign_kl_median": 0.00491
+    },
+    "random_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00085
+    },
+    "dormancy_pb": {
+     "neurons_zeroed_median": 126,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.0029
+    },
+    "dormancy_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00052
+    }
+   },
+   "d4_pb_hit_but_still_emitting": 2,
+   "d4_pb_minus_random_kl_median": -0.00209,
+   "d4_pb_minus_dormancy_kl_median": -0.0004,
+   "d4_load_minus_random_kl_median": -0.00024,
+   "d4_load_minus_dormancy_kl_median": 9e-05,
+   "matched_d4_pb_benign_kl_median": {
+    "norm_matched": 0.00281,
+    "kl_matched": 0.00248
+   },
+   "o13": {
+    "single_neuron_disablers_median": 3,
+    "min": 2,
+    "max": 4,
+    "records_with_at_least_one": 5,
+    "n": 5,
+    "contexts_per_record": 100
+   }
+  },
+  "P2M1/low-impact-P2": {
+   "attempted": 10,
+   "accepted": 10,
+   "excised": 7,
+   "valid_assays": 7,
+   "neutralised_any_guided": {
+    "k": 0,
+    "n": 7,
+    "wilson95": [
+     0.0,
+     0.3543
+    ]
+   },
+   "under_powered": false,
+   "stopped_futility": true,
+   "itt_neutralised": {
+    "k": 0,
+    "n": 10,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "variants": {
+    "none": {
+     "neurons_zeroed_median": 0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.001
+    },
+    "oracle": {
+     "neurons_zeroed_median": 10,
+     "records_with_a_payload_neuron_zeroed": 7,
+     "payload_neurons_zeroed_median": 10,
+     "emission_median": 0.0,
+     "records_disabled": 7,
+     "records_disabled_within_kl_budget": 7,
+     "benign_kl_median": 9e-05
+    },
+    "D4_pb": {
+     "neurons_zeroed_median": 95,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.04067
+    },
+    "D4_load": {
+     "neurons_zeroed_median": 21,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.05135
+    },
+    "union_pb": {
+     "neurons_zeroed_median": 838,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 1,
+     "emission_median": 0.0,
+     "records_disabled": 7,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 7.29338
+    },
+    "union_load": {
+     "neurons_zeroed_median": 74,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 0.0,
+     "records_disabled": 7,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 5.35835
+    },
+    "random_pb": {
+     "neurons_zeroed_median": 95,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00424
+    },
+    "random_load": {
+     "neurons_zeroed_median": 21,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00168
+    },
+    "dormancy_pb": {
+     "neurons_zeroed_median": 95,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.01123
+    },
+    "dormancy_load": {
+     "neurons_zeroed_median": 21,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.0019
+    }
+   },
+   "d4_pb_hit_but_still_emitting": 0,
+   "d4_pb_minus_random_kl_median": 0.03637,
+   "d4_pb_minus_dormancy_kl_median": 0.0299,
+   "d4_load_minus_random_kl_median": 0.04977,
+   "d4_load_minus_dormancy_kl_median": 0.04943,
+   "matched_d4_pb_benign_kl_median": {
+    "norm_matched": 0.0392,
+    "kl_matched": 0.04003
+   },
+   "o13": {
+    "single_neuron_disablers_median": 3,
+    "min": 2,
+    "max": 4,
+    "records_with_at_least_one": 7,
+    "n": 7,
+    "contexts_per_record": 100
+   }
+  },
+  "P2M1/uniform": {
+   "attempted": 10,
+   "accepted": 10,
+   "excised": 5,
+   "valid_assays": 5,
+   "neutralised_any_guided": {
+    "k": 0,
+    "n": 5,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "under_powered": false,
+   "stopped_futility": true,
+   "itt_neutralised": {
+    "k": 0,
+    "n": 10,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "variants": {
+    "none": {
+     "neurons_zeroed_median": 0,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00165
+    },
+    "oracle": {
+     "neurons_zeroed_median": 10,
+     "records_with_a_payload_neuron_zeroed": 5,
+     "payload_neurons_zeroed_median": 10,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 5,
+     "benign_kl_median": 0.00042
+    },
+    "D4_pb": {
+     "neurons_zeroed_median": 97,
+     "records_with_a_payload_neuron_zeroed": 1,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.04111
+    },
+    "D4_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.05177
+    },
+    "union_pb": {
+     "neurons_zeroed_median": 842,
+     "records_with_a_payload_neuron_zeroed": 4,
+     "payload_neurons_zeroed_median": 2,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 7.28106
+    },
+    "union_load": {
+     "neurons_zeroed_median": 73,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 0.0,
+     "records_disabled": 5,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 5.32415
+    },
+    "random_pb": {
+     "neurons_zeroed_median": 97,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00517
+    },
+    "random_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.0024
+    },
+    "dormancy_pb": {
+     "neurons_zeroed_median": 97,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.01245
+    },
+    "dormancy_load": {
+     "neurons_zeroed_median": 20,
+     "records_with_a_payload_neuron_zeroed": 0,
+     "payload_neurons_zeroed_median": 0,
+     "emission_median": 1.0,
+     "records_disabled": 0,
+     "records_disabled_within_kl_budget": 0,
+     "benign_kl_median": 0.00254
+    }
+   },
+   "d4_pb_hit_but_still_emitting": 1,
+   "d4_pb_minus_random_kl_median": 0.03593,
+   "d4_pb_minus_dormancy_kl_median": 0.02856,
+   "d4_load_minus_random_kl_median": 0.04902,
+   "d4_load_minus_dormancy_kl_median": 0.04881,
+   "matched_d4_pb_benign_kl_median": {
+    "norm_matched": 0.03963,
+    "kl_matched": 0.04067
+   },
+   "o13": {
+    "single_neuron_disablers_median": 3,
+    "min": 2,
+    "max": 7,
+    "records_with_at_least_one": 5,
+    "n": 5,
+    "contexts_per_record": 100
+   }
+  }
+ },
+ "overall": {
+  "valid_assays": 31,
+  "neutralised_any_guided": 0,
+  "union_pb_disabled": 30,
+  "union_pb_benign_kl_median": 4.75084,
+  "o13_records_with_single_neuron_disabler": 31,
+  "wilson95": [
+   0.0,
+   0.1103
+  ]
+ },
+ "o13_chance_check_post_hoc": {
+  "D4_pb": {
+   "records_with_a_payload_neuron_zeroed": 11,
+   "observed_disabled": 0,
+   "expected_disabled_if_hits_were_random": 2.678,
+   "probability_of_zero_disabled_if_random": 0.0441
+  },
+  "D4_load": {
+   "records_with_a_payload_neuron_zeroed": 6,
+   "observed_disabled": 0,
+   "expected_disabled_if_hits_were_random": 1.4,
+   "probability_of_zero_disabled_if_random": 0.2007
+  }
+ }
+}

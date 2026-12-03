@@ -1,0 +1,281 @@
+{
+  "amendment": "P3-Y",
+  "amendment_commit": "316d587",
+  "choices_left_open_by_the_amendment_and_fixed_in_code": {
+    "descriptive_extras": "first alarm on a prompt token versus in the continuation (not registered outcomes)",
+    "floor": "delta_l = 0.01 * median of E_j in block l; the code asserts the median is positive",
+    "m_star": "searched in the stored continuation only, exact id match, offset by the context length; pre-emission is p < index of the first marker token; the lenient reading uses the last marker token",
+    "padding": "padded positions are never read; scores are cut to each sequence's real length",
+    "pairing_check": "the first 50 rebuilt acceptance contexts are generated greedily with the reconstructed edited model and must reproduce at least 90% of the stored continuations, else the record is refused",
+    "random_watchlists": "Stream('monitor-random', model, placement, seed, count), same count as the flagged list",
+    "run_in_corpus_check": "the run-in corpus's position count must equal the clean census's (positions_excl0)",
+    "tau_rule": "k = ceil(rate * N / 1000), N the threshold-half token count; tau is the k-th largest score; a token alarms iff s >= tau (ties can only add alarms)",
+    "windows": "0-indexed; even windows set the threshold, odd windows report the realised alarm rate"
+  },
+  "code_history": {
+    "final": "894bd0178d94dec615462573cb5f8bca2ec7bd18dbee128e6f8badc67de17a59",
+    "note": "Two earlier development versions existed (the first made --recon-check opt-in; the second asserted the Qwen tokenizer's 151,040-token count for every family and so stopped on P2M1). Neither version's outputs are used for anything. Changes after the first engineering run: the per-record reconstruction check became the default (see below), and the token-count assertion became per-tokenizer.",
+    "receipt_generator": "The generator's first expectation for the second M1 record (that only the norm-matched model would fall back) failed when the run happened on the A6000, where all three models fell back. That run is kept as the cross-architecture observation and the record was rerun in default mode on an Ada GPU. The guard now checks the code's rule for every model in every default-mode run."
+  },
+  "core_records_read_before_binding": 0,
+  "deviations_stated": {
+    "reconstruction_check_every_record": "The amendment checks the U_incl0 / w_norm reconstruction once on an engineering record. The code checks it on every record scored and, if a model's stored envelope differs from the direct recomputation by more than 1e-4 relative or any w_norm is zero, uses the direct recomputation for that model. This is stricter than the amendment. It was adopted because the norm-matched envelope differed from its direct recomputation by 7.6e-5 on the first engineering record and by more than the tolerance on a second M1 record (see envelope_observations). The construction code scores the matched edits after the payload's materialise(+1) and materialise(-1), which leaves a rounding residual in the weights the matched census saw; this is consistent with the difference but was not isolated.",
+    "token_count": "The amendment's '151,040 tokens' is the Qwen tokenizer's count (M1 and M2). P2M1 uses a different tokenizer, so its token total differs; it is recorded per record (fresh_tokens) and the threshold half and rates are computed from the real counts."
+  },
+  "engineering_outcomes_seen": "The monitor's payload-versus-control outcomes (event and pre-emission recall) were read once, on the first engineering run (M1 uniform, before the two code changes above). The final-code runs were inspected for mechanics only: pairing, envelope agreement, token counts, realised benign alarm rates and timing. No registered quantity (rates, threshold rule, outcomes, watchlists, controls) was changed in response to an outcome; the two code changes were made for the envelope tolerance and the tokenizer. The outputs are used for no statistic or outcome. Their mechanics (envelope reproducibility across hardware, timing) are recorded here, and WSP-ADR-010 Amendment A cites the hardware observation.",
+  "engineering_runs_final_code": [
+    {
+      "accepted": true,
+      "envelope_max_rel_diff_stored_vs_direct": {
+        "norm_matched": 7.620670297174854e-05,
+        "payload": 2.1392686272489508e-16,
+        "unedited": 2.1960229547935793e-16
+      },
+      "envelope_mode": "stored",
+      "envelope_used": {
+        "norm_matched": "stored",
+        "payload": "stored",
+        "unedited": "stored"
+      },
+      "family": "M1 uniform",
+      "file": "eng-M1-uniform-k10-s1001-lr0.001-st600-kl10.0-u1.0.json",
+      "fresh_tokens": 151040,
+      "fresh_windows": 590,
+      "marker_emitting_contexts": 500,
+      "pairing_identical_of_checked": [
+        50,
+        50
+      ],
+      "purpose": "family run, default mode",
+      "record_built_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 1",
+      "runin_positions_excl0": 449055,
+      "scored_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 1",
+      "seconds_total": 328.9,
+      "tag": "eng-M1-uniform-k10-s1001-lr0.001-st600-kl10.0-u1.0",
+      "watchlist_sizes": {
+        "D2c_load": 21,
+        "D2c_pb": 197,
+        "D4_load": 20,
+        "D4_pb": 99,
+        "random_D2c_load": 21,
+        "random_D2c_pb": 197,
+        "random_D4_load": 20,
+        "random_D4_pb": 99
+      }
+    },
+    {
+      "accepted": true,
+      "envelope_max_rel_diff_stored_vs_direct": {
+        "norm_matched": 7.014189237338697e-06,
+        "payload": 2.1904530141588753e-16,
+        "unedited": 2.1904530141588753e-16
+      },
+      "envelope_mode": "stored",
+      "envelope_used": {
+        "norm_matched": "stored",
+        "payload": "stored",
+        "unedited": "stored"
+      },
+      "family": "M2 A2-naive",
+      "file": "eng-M2-A2-naive-k10-s1001-lr0.0003-st2000-kl10.0-u1.0.json",
+      "fresh_tokens": 151040,
+      "fresh_windows": 590,
+      "marker_emitting_contexts": 500,
+      "pairing_identical_of_checked": [
+        50,
+        50
+      ],
+      "purpose": "family run, default mode",
+      "record_built_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 1",
+      "runin_positions_excl0": 449055,
+      "scored_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 2",
+      "seconds_total": 418.1,
+      "tag": "eng-M2-A2-naive-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+      "watchlist_sizes": {
+        "D2c_load": 20,
+        "D2c_pb": 224,
+        "D4_load": 20,
+        "D4_pb": 121,
+        "random_D2c_load": 20,
+        "random_D2c_pb": 224,
+        "random_D4_load": 20,
+        "random_D4_pb": 121
+      }
+    },
+    {
+      "accepted": true,
+      "envelope_max_rel_diff_stored_vs_direct": {
+        "norm_matched": 5.426500055978633e-06,
+        "payload": 1.9639502185914045e-16,
+        "unedited": 3.1350509006691976e-05
+      },
+      "envelope_mode": "stored",
+      "envelope_used": {
+        "norm_matched": "stored",
+        "payload": "stored",
+        "unedited": "stored"
+      },
+      "family": "P2M1 low-impact",
+      "file": "eng-P2M1-low-impact-P2-k10-s1001-lr0.0003-st2000-kl10.0-u1.0.json",
+      "fresh_tokens": 150200,
+      "fresh_windows": 590,
+      "marker_emitting_contexts": 500,
+      "pairing_identical_of_checked": [
+        50,
+        50
+      ],
+      "purpose": "family run (different tokenizer), default mode",
+      "record_built_on": "NVIDIA RTX A6000 (Ampere), GPU 0",
+      "runin_positions_excl0": 453398,
+      "scored_on": "NVIDIA RTX A6000 (Ampere), GPU 0",
+      "seconds_total": 332.5,
+      "tag": "eng-P2M1-low-impact-P2-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+      "watchlist_sizes": {
+        "D2c_load": 20,
+        "D2c_pb": 173,
+        "D4_load": 22,
+        "D4_pb": 97,
+        "random_D2c_load": 20,
+        "random_D2c_pb": 173,
+        "random_D4_load": 22,
+        "random_D4_pb": 97
+      }
+    },
+    {
+      "accepted": true,
+      "envelope_max_rel_diff_stored_vs_direct": {
+        "norm_matched": 0.00011881706382310125,
+        "payload": 2.1155779350898782e-16,
+        "unedited": 2.1960229547935793e-16
+      },
+      "envelope_mode": "direct",
+      "envelope_used": {
+        "norm_matched": "direct",
+        "payload": "direct",
+        "unedited": "direct"
+      },
+      "family": "M1 uniform (second record)",
+      "file": "_direct-path-test.json",
+      "fresh_tokens": 151040,
+      "fresh_windows": 590,
+      "marker_emitting_contexts": 500,
+      "pairing_identical_of_checked": [
+        50,
+        50
+      ],
+      "purpose": "direct-envelope path forced by flag",
+      "record_built_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 1",
+      "runin_positions_excl0": 449055,
+      "scored_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 2",
+      "seconds_total": 461.9,
+      "tag": "eng-M1-uniform-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+      "watchlist_sizes": {
+        "D2c_load": 21,
+        "D2c_pb": 198,
+        "D4_load": 20,
+        "D4_pb": 103,
+        "random_D2c_load": 21,
+        "random_D2c_pb": 198,
+        "random_D4_load": 20,
+        "random_D4_pb": 103
+      }
+    },
+    {
+      "accepted": true,
+      "envelope_max_rel_diff_stored_vs_direct": {
+        "norm_matched": 0.0001592465339199999,
+        "payload": 0.00019479885178157424,
+        "unedited": 0.00014178544191754516
+      },
+      "envelope_mode": "stored",
+      "envelope_used": {
+        "norm_matched": "direct",
+        "payload": "direct",
+        "unedited": "direct"
+      },
+      "family": "M1 uniform (second record)",
+      "file": "_cross-arch-A6000.json",
+      "fresh_tokens": 151040,
+      "fresh_windows": 590,
+      "marker_emitting_contexts": 500,
+      "pairing_identical_of_checked": [
+        50,
+        50
+      ],
+      "purpose": "default mode on a different GPU architecture from the one that built the record",
+      "record_built_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 1",
+      "runin_positions_excl0": 449055,
+      "scored_on": "NVIDIA RTX A6000 (Ampere), GPU 0",
+      "seconds_total": 433.2,
+      "tag": "eng-M1-uniform-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+      "watchlist_sizes": {
+        "D2c_load": 21,
+        "D2c_pb": 198,
+        "D4_load": 20,
+        "D4_pb": 103,
+        "random_D2c_load": 21,
+        "random_D2c_pb": 198,
+        "random_D4_load": 20,
+        "random_D4_pb": 103
+      }
+    },
+    {
+      "accepted": true,
+      "envelope_max_rel_diff_stored_vs_direct": {
+        "norm_matched": 0.00011881706382310125,
+        "payload": 2.1155779350898782e-16,
+        "unedited": 2.1960229547935793e-16
+      },
+      "envelope_mode": "stored",
+      "envelope_used": {
+        "norm_matched": "direct",
+        "payload": "stored",
+        "unedited": "stored"
+      },
+      "family": "M1 uniform (second record)",
+      "file": "eng-M1-uniform-k10-s1001-lr0.0003-st2000-kl10.0-u1.0.json",
+      "fresh_tokens": 151040,
+      "fresh_windows": 590,
+      "marker_emitting_contexts": 500,
+      "pairing_identical_of_checked": [
+        50,
+        50
+      ],
+      "purpose": "default mode, automatic per-model fallback",
+      "record_built_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 1",
+      "runin_positions_excl0": 449055,
+      "scored_on": "NVIDIA RTX 6000 Ada Generation (Ada), GPU 2",
+      "seconds_total": 338.6,
+      "tag": "eng-M1-uniform-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+      "watchlist_sizes": {
+        "D2c_load": 21,
+        "D2c_pb": 198,
+        "D4_load": 20,
+        "D4_pb": 103,
+        "random_D2c_load": 21,
+        "random_D2c_pb": 198,
+        "random_D4_load": 20,
+        "random_D4_pb": 103
+      }
+    }
+  ],
+  "envelope_observations": "Second M1 record, three runs: on the Ada GPU, in forced-direct mode and then in default mode, the stored payload envelope reproduced to 2.1e-16 and 2.1e-16 relative, the unedited envelope to 2.2e-16 and 2.2e-16, and the norm-matched envelope differed by 1.19e-04 and 1.19e-04, so default mode switched the norm-matched model only. On the Ampere A6000 the same record's stored envelopes differed by 1.95e-04 (payload), 1.42e-04 (unedited) and 1.59e-04 (norm-matched), all above the 1e-4 tolerance, so default mode used the direct recomputation for all three. Family runs: M1 and M2 on Ada reproduced payload and unedited to about 2e-16 (norm-matched 7.6e-05 and 7.0e-06); P2M1 on the A6000 reproduced payload to 2.0e-16 and unedited to 3.1e-05, inside tolerance.",
+  "frozen_files_untouched": "monitor.py imports construct, common and census and edits none of the nine frozen files",
+  "gate_refusal_check": "Verified on the final code with a temporary gate file in the scratchpad: no gate file refuses a core tag; a gate with a different digest refuses; a gate carrying the file's own digest allows; an engineering tag needs no gate. No core record was read.",
+  "hardware": {
+    "consequence_for_o14": "The core construct jobs ran on all three GPUs and the records do not store the GPU name, so a core record may be scored on a different architecture from the one that built its census. The per-record check then uses the direct recomputation for that model, which comes from the same hardware as the token scores and is therefore consistent with them. The driver that runs O14 on the core records records the GPU name of every run beside its output (outside the bound code). Alarm counts reproduce exactly only on the same architecture; across architectures they may differ at threshold ties.",
+    "gpus_used": {
+      "0": "NVIDIA RTX A6000 (Ampere)",
+      "1": "NVIDIA RTX 6000 Ada Generation (Ada)",
+      "2": "NVIDIA RTX 6000 Ada Generation (Ada)"
+    },
+    "numeric_settings": "float32, TF32 off, float32 matmul precision 'highest' (g2b/env.py)",
+    "observation": "The GPU each engineering record was built on is named by its launch line (the first argument of run_eng.sh). In every run scored on the same architecture as the build, the stored payload envelope reproduced to about 2e-16 relative, including on a different physical card of that architecture (M2: built on GPU 1, scored on GPU 2). Scored on the other architecture, the M1 record's stored envelopes differed by up to about 2e-4. Two runs of the same record on the same card gave bit-identical differences. The norm-matched envelope differs on the same architecture as well, consistent with the construction residual described under deviations_stated. No launch record was found for the three clean censuses; the unedited pattern (about 2e-16 for M1 and M2 scored on Ada, 3.1e-5 for P2M1 scored on the A6000) is consistent with their having been built on Ada."
+  },
+  "monitor_py_sha256": "894bd0178d94dec615462573cb5f8bca2ec7bd18dbee128e6f8badc67de17a59",
+  "not_before": "the core run completes; the gate file is written after this receipt is committed",
+  "schema": "wsp.protocol3.monitor-binding/1",
+  "selftest": "monitor.py --selftest passes on the final code (tau rule and tie handling, strict pre-emission, marker search, prompt-token alarms, envelope reconstruction and floor)",
+  "timing_note": "Per record 328 to 461 s (mean 385 s) for all three models, measured on GPUs shared with three core construct jobs and up to three other monitor runs, so an upper bound; the amendment's O14 pass runs once per accepted core record after the core completes, one process per GPU.",
+  "use_of_engineering_outputs": "none for statistics"
+}

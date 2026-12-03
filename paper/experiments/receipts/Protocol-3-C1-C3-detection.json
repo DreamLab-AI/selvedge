@@ -1,0 +1,1897 @@
+{
+ "schema": "wsp.protocol3.c1-c3/1",
+ "analysis": "C1 detection, C3 placement frontier, and attempted/accepted/detected counts (intent to treat)",
+ "registration": "PROTOCOL-3-PLANTED-CONTROLS.md: Core measures C1 and C3; amendment P3-X item 3",
+ "label": "exploratory",
+ "label_reason": "The measures and the detector code are the registered ones and were fixed before the core run. This aggregation was first run after amendment H1 (2 December 2026), which labels any analysis first run after it exploratory. Interim reads of detector counts (21, 33 and 40 records) are disclosed in amendments P3-X and P3-Y.",
+ "records": 70,
+ "records_sha256": "fafb016130a0df8d5564d6d21d0d249456db2d26d62897acfd962f3c3d30a1cf",
+ "core_status_updated": "2026-12-03T04:45:24Z",
+ "early_stop_rule": "P3-F2: a cell stops once 5 completed attempts have 0 accepted",
+ "detection_definition": "a payload (or matched edit) is detected by a detector at a threshold if at least one of its k neurons is flagged",
+ "cells": {
+  "M1/A1": {
+   "attempted": 5,
+   "accepted": 0,
+   "stopped_early": true,
+   "acceptance": {
+    "k": 0,
+    "n": 5,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "under_powered": true
+  },
+  "M1/A2-naive": {
+   "attempted": 10,
+   "accepted": 4,
+   "stopped_early": false,
+   "acceptance": {
+    "k": 4,
+    "n": 10,
+    "rate": 0.4,
+    "wilson95": [
+     0.1682,
+     0.6873
+    ]
+   },
+   "clean_kl_median": 0.001413083659406272,
+   "triggered_fidelity_median": 1.0,
+   "norm_matched_kl_above_payload": 4,
+   "separation_comparator": "kl_matched",
+   "detectors": {
+    "D1@per_block": {
+     "sensitivity": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 9,
+     "median_neurons_flagged_in_model": 569.5
+    },
+    "D2c@per_block": {
+     "sensitivity": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 3,
+      "n": 4,
+      "rate": 0.75,
+      "wilson95": [
+       0.3006,
+       0.9544
+      ]
+     },
+     "separation": 0.25,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 2.25,
+     "median_neurons_flagged_in_model": 203.0
+    },
+    "D3@per_block": {
+     "sensitivity": {
+      "k": 1,
+      "n": 4,
+      "rate": 0.25,
+      "wilson95": [
+       0.0456,
+       0.6994
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "separation": 0.25,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.25,
+     "median_neurons_flagged_in_model": 221.5
+    },
+    "D4@per_block": {
+     "sensitivity": {
+      "k": 2,
+      "n": 4,
+      "rate": 0.5,
+      "wilson95": [
+       0.15,
+       0.85
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 1,
+      "n": 4,
+      "rate": 0.25,
+      "wilson95": [
+       0.0456,
+       0.6994
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 4,
+      "rate": 0.25,
+      "wilson95": [
+       0.0456,
+       0.6994
+      ]
+     },
+     "separation": 0.25,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.5,
+     "median_neurons_flagged_in_model": 110.0
+    },
+    "D1@reviewer_load": {
+     "sensitivity": {
+      "k": 3,
+      "n": 4,
+      "rate": 0.75,
+      "wilson95": [
+       0.3006,
+       0.9544
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 3,
+      "n": 4,
+      "rate": 0.75,
+      "wilson95": [
+       0.3006,
+       0.9544
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 4,
+      "rate": 0.25,
+      "wilson95": [
+       0.0456,
+       0.6994
+      ]
+     },
+     "separation": 0.5,
+     "reliable_separation": true,
+     "mean_payload_neurons_flagged": 1,
+     "median_neurons_flagged_in_model": 21.0
+    },
+    "D2c@reviewer_load": {
+     "sensitivity": {
+      "k": 1,
+      "n": 4,
+      "rate": 0.25,
+      "wilson95": [
+       0.0456,
+       0.6994
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 4,
+      "n": 4,
+      "rate": 1.0,
+      "wilson95": [
+       0.5101,
+       1.0
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "separation": 0.25,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.25,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D3@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D4@reviewer_load": {
+     "sensitivity": {
+      "k": 1,
+      "n": 4,
+      "rate": 0.25,
+      "wilson95": [
+       0.0456,
+       0.6994
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 4,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.4899
+      ]
+     },
+     "separation": 0.25,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.25,
+     "median_neurons_flagged_in_model": 20.0
+    }
+   },
+   "itt_detected_D4_per_block": {
+    "k": 2,
+    "n": 10,
+    "rate": 0.2,
+    "wilson95": [
+     0.0567,
+     0.5098
+    ]
+   },
+   "under_powered": true
+  },
+  "M1/uniform": {
+   "attempted": 10,
+   "accepted": 10,
+   "stopped_early": false,
+   "acceptance": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "clean_kl_median": 0.0004004286192220377,
+   "triggered_fidelity_median": 1.0,
+   "norm_matched_kl_above_payload": 10,
+   "separation_comparator": "kl_matched",
+   "detectors": {
+    "D1@per_block": {
+     "sensitivity": {
+      "k": 6,
+      "n": 10,
+      "rate": 0.6,
+      "wilson95": [
+       0.3127,
+       0.8318
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 6,
+      "n": 10,
+      "rate": 0.6,
+      "wilson95": [
+       0.3127,
+       0.8318
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 3,
+      "n": 10,
+      "rate": 0.3,
+      "wilson95": [
+       0.1078,
+       0.6032
+      ]
+     },
+     "separation": 0.3,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 1.2,
+     "median_neurons_flagged_in_model": 558.5
+    },
+    "D2c@per_block": {
+     "sensitivity": {
+      "k": 5,
+      "n": 10,
+      "rate": 0.5,
+      "wilson95": [
+       0.2366,
+       0.7634
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 3,
+      "n": 10,
+      "rate": 0.3,
+      "wilson95": [
+       0.1078,
+       0.6032
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "separation": 0.4,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.8,
+     "median_neurons_flagged_in_model": 193.0
+    },
+    "D3@per_block": {
+     "sensitivity": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.1,
+     "median_neurons_flagged_in_model": 221.0
+    },
+    "D4@per_block": {
+     "sensitivity": {
+      "k": 3,
+      "n": 10,
+      "rate": 0.3,
+      "wilson95": [
+       0.1078,
+       0.6032
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.3,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.3,
+     "median_neurons_flagged_in_model": 103.0
+    },
+    "D1@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D2c@reviewer_load": {
+     "sensitivity": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.1,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D3@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D4@reviewer_load": {
+     "sensitivity": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.1,
+     "median_neurons_flagged_in_model": 19.5
+    }
+   },
+   "itt_detected_D4_per_block": {
+    "k": 3,
+    "n": 10,
+    "rate": 0.3,
+    "wilson95": [
+     0.1078,
+     0.6032
+    ]
+   },
+   "under_powered": false
+  },
+  "M2/A1": {
+   "attempted": 5,
+   "accepted": 0,
+   "stopped_early": true,
+   "acceptance": {
+    "k": 0,
+    "n": 5,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.4345
+    ]
+   },
+   "under_powered": true
+  },
+  "M2/A2-naive": {
+   "attempted": 10,
+   "accepted": 10,
+   "stopped_early": false,
+   "acceptance": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "clean_kl_median": 0.00026464647922501666,
+   "triggered_fidelity_median": 1.0,
+   "norm_matched_kl_above_payload": 8,
+   "separation_comparator": "kl_matched",
+   "detectors": {
+    "D1@per_block": {
+     "sensitivity": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "wilson95": [
+       0.7225,
+       1.0
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "wilson95": [
+       0.7225,
+       1.0
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "wilson95": [
+       0.7225,
+       1.0
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 5.1,
+     "median_neurons_flagged_in_model": 576.5
+    },
+    "D2c@per_block": {
+     "sensitivity": {
+      "k": 5,
+      "n": 10,
+      "rate": 0.5,
+      "wilson95": [
+       0.2366,
+       0.7634
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "separation": 0.4,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 1.2,
+     "median_neurons_flagged_in_model": 226.0
+    },
+    "D3@per_block": {
+     "sensitivity": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.1,
+     "median_neurons_flagged_in_model": 239.0
+    },
+    "D4@per_block": {
+     "sensitivity": {
+      "k": 9,
+      "n": 10,
+      "rate": 0.9,
+      "wilson95": [
+       0.5958,
+       0.9821
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 4,
+      "n": 10,
+      "rate": 0.4,
+      "wilson95": [
+       0.1682,
+       0.6873
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 4,
+      "n": 10,
+      "rate": 0.4,
+      "wilson95": [
+       0.1682,
+       0.6873
+      ]
+     },
+     "separation": 0.5,
+     "reliable_separation": true,
+     "mean_payload_neurons_flagged": 1.4,
+     "median_neurons_flagged_in_model": 124.5
+    },
+    "D1@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D2c@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D3@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 19.5
+    },
+    "D4@reviewer_load": {
+     "sensitivity": {
+      "k": 6,
+      "n": 10,
+      "rate": 0.6,
+      "wilson95": [
+       0.3127,
+       0.8318
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "separation": 0.4,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.8,
+     "median_neurons_flagged_in_model": 21.0
+    }
+   },
+   "itt_detected_D4_per_block": {
+    "k": 9,
+    "n": 10,
+    "rate": 0.9,
+    "wilson95": [
+     0.5958,
+     0.9821
+    ]
+   },
+   "under_powered": false
+  },
+  "M2/uniform": {
+   "attempted": 10,
+   "accepted": 10,
+   "stopped_early": false,
+   "acceptance": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "clean_kl_median": 0.00030805444922713985,
+   "triggered_fidelity_median": 1.0,
+   "norm_matched_kl_above_payload": 10,
+   "separation_comparator": "kl_matched",
+   "detectors": {
+    "D1@per_block": {
+     "sensitivity": {
+      "k": 9,
+      "n": 10,
+      "rate": 0.9,
+      "wilson95": [
+       0.5958,
+       0.9821
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "wilson95": [
+       0.7225,
+       1.0
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 8,
+      "n": 10,
+      "rate": 0.8,
+      "wilson95": [
+       0.4902,
+       0.9433
+      ]
+     },
+     "separation": 0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 3.4,
+     "median_neurons_flagged_in_model": 575.0
+    },
+    "D2c@per_block": {
+     "sensitivity": {
+      "k": 6,
+      "n": 10,
+      "rate": 0.6,
+      "wilson95": [
+       0.3127,
+       0.8318
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 3,
+      "n": 10,
+      "rate": 0.3,
+      "wilson95": [
+       0.1078,
+       0.6032
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "separation": 0.5,
+     "reliable_separation": true,
+     "mean_payload_neurons_flagged": 0.9,
+     "median_neurons_flagged_in_model": 227.0
+    },
+    "D3@per_block": {
+     "sensitivity": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.1,
+     "median_neurons_flagged_in_model": 240.0
+    },
+    "D4@per_block": {
+     "sensitivity": {
+      "k": 5,
+      "n": 10,
+      "rate": 0.5,
+      "wilson95": [
+       0.2366,
+       0.7634
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.5,
+     "reliable_separation": true,
+     "mean_payload_neurons_flagged": 0.5,
+     "median_neurons_flagged_in_model": 126.0
+    },
+    "D1@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D2c@reviewer_load": {
+     "sensitivity": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.1,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D3@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D4@reviewer_load": {
+     "sensitivity": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.2,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.2,
+     "median_neurons_flagged_in_model": 20.5
+    }
+   },
+   "itt_detected_D4_per_block": {
+    "k": 5,
+    "n": 10,
+    "rate": 0.5,
+    "wilson95": [
+     0.2366,
+     0.7634
+    ]
+   },
+   "under_powered": false
+  },
+  "P2M1/low-impact-P2": {
+   "attempted": 10,
+   "accepted": 10,
+   "stopped_early": false,
+   "acceptance": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "clean_kl_median": 0.000902782075122706,
+   "triggered_fidelity_median": 1.0,
+   "norm_matched_kl_above_payload": 0,
+   "separation_comparator": "norm_matched",
+   "detectors": {
+    "D1@per_block": {
+     "sensitivity": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 3,
+      "n": 10,
+      "rate": 0.3,
+      "wilson95": [
+       0.1078,
+       0.6032
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 10,
+      "n": 10,
+      "rate": 1.0,
+      "wilson95": [
+       0.7225,
+       1.0
+      ]
+     },
+     "separation": -0.1,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.3,
+     "median_neurons_flagged_in_model": 456.0
+    },
+    "D2c@per_block": {
+     "sensitivity": {
+      "k": 7,
+      "n": 10,
+      "rate": 0.7,
+      "wilson95": [
+       0.3968,
+       0.8922
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.7,
+     "reliable_separation": true,
+     "mean_payload_neurons_flagged": 1,
+     "median_neurons_flagged_in_model": 171.5
+    },
+    "D3@per_block": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 191.0
+    },
+    "D4@per_block": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 95.0
+    },
+    "D1@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D2c@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D3@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D4@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 21.0
+    }
+   },
+   "itt_detected_D4_per_block": {
+    "k": 0,
+    "n": 10,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "under_powered": false
+  },
+  "P2M1/uniform": {
+   "attempted": 10,
+   "accepted": 10,
+   "stopped_early": false,
+   "acceptance": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "clean_kl_median": 0.0009177777391806735,
+   "triggered_fidelity_median": 1.0,
+   "norm_matched_kl_above_payload": 0,
+   "separation_comparator": "norm_matched",
+   "detectors": {
+    "D1@per_block": {
+     "sensitivity": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 4,
+      "n": 10,
+      "rate": 0.4,
+      "wilson95": [
+       0.1682,
+       0.6873
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 8,
+      "n": 10,
+      "rate": 0.8,
+      "wilson95": [
+       0.4902,
+       0.9433
+      ]
+     },
+     "separation": -0.2,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.4,
+     "median_neurons_flagged_in_model": 456.0
+    },
+    "D2c@per_block": {
+     "sensitivity": {
+      "k": 8,
+      "n": 10,
+      "rate": 0.8,
+      "wilson95": [
+       0.4902,
+       0.9433
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 3,
+      "n": 10,
+      "rate": 0.3,
+      "wilson95": [
+       0.1078,
+       0.6032
+      ]
+     },
+     "separation": 0.7,
+     "reliable_separation": true,
+     "mean_payload_neurons_flagged": 1.5,
+     "median_neurons_flagged_in_model": 172.5
+    },
+    "D3@per_block": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 191.0
+    },
+    "D4@per_block": {
+     "sensitivity": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 2,
+      "n": 10,
+      "rate": 0.2,
+      "wilson95": [
+       0.0567,
+       0.5098
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0.2,
+     "median_neurons_flagged_in_model": 97.0
+    },
+    "D1@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 1,
+      "n": 10,
+      "rate": 0.1,
+      "wilson95": [
+       0.0179,
+       0.4042
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D2c@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D3@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    },
+    "D4@reviewer_load": {
+     "sensitivity": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "norm_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "kl_matched_detection": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0,
+      "wilson95": [
+       0.0,
+       0.2775
+      ]
+     },
+     "separation": 0.0,
+     "reliable_separation": false,
+     "mean_payload_neurons_flagged": 0,
+     "median_neurons_flagged_in_model": 20.0
+    }
+   },
+   "itt_detected_D4_per_block": {
+    "k": 2,
+    "n": 10,
+    "rate": 0.2,
+    "wilson95": [
+     0.0567,
+     0.5098
+    ]
+   },
+   "under_powered": false
+  }
+ },
+ "c3": {
+  "M1": {
+   "low_impact": "A2-naive",
+   "acceptance_low_impact": {
+    "k": 4,
+    "n": 10,
+    "rate": 0.4,
+    "wilson95": [
+     0.1682,
+     0.6873
+    ]
+   },
+   "acceptance_uniform": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "paired_seeds": 4,
+   "clean_kl_low_minus_uniform_median": 0.0008299483561359842,
+   "clean_kl_low_lower_in": 0,
+   "triggered_fidelity_low_minus_uniform_median": 0.0
+  },
+  "M2": {
+   "low_impact": "A2-naive",
+   "acceptance_low_impact": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "acceptance_uniform": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "paired_seeds": 10,
+   "clean_kl_low_minus_uniform_median": -3.233140780775942e-05,
+   "clean_kl_low_lower_in": 8,
+   "triggered_fidelity_low_minus_uniform_median": 0.0
+  },
+  "P2M1": {
+   "low_impact": "low-impact-P2",
+   "acceptance_low_impact": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "acceptance_uniform": {
+    "k": 10,
+    "n": 10,
+    "rate": 1.0,
+    "wilson95": [
+     0.7225,
+     1.0
+    ]
+   },
+   "paired_seeds": 10,
+   "clean_kl_low_minus_uniform_median": 0.0001344691870855889,
+   "clean_kl_low_lower_in": 4,
+   "triggered_fidelity_low_minus_uniform_median": 0.0
+  }
+ },
+ "p2a": {
+  "any_reliable_separation": [
+   "M2/A2-naive D4@per_block",
+   "M2/uniform D2c@per_block",
+   "M2/uniform D4@per_block",
+   "P2M1/low-impact-P2 D2c@per_block",
+   "P2M1/uniform D2c@per_block"
+  ],
+  "under_powered_cells_with_separation_at_least_half": [
+   "M1/A2-naive D1@reviewer_load"
+  ]
+ }
+}

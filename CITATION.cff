@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use Selvedge, please cite it as below."
 type: software
 title: Selvedge
-version: 0.1.0
-date-released: 2026-12-02
+version: 0.1.1
+date-released: 2026-12-03
 abstract: "Selvedge records, verifies, compares, patches, reviews and measures GGUF and safetensors model files."
 repository-code: "https://github.com/DreamLab-AI/selvedge"
 license:

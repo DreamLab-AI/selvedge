@@ -1,0 +1,53 @@
+% Study design: one planted payload, two places a defender can look. The arrow labels summarise the
+% C1, C2 and O14 results; the paper's text and tables carry the numbers from receipts.
+% House style of the Selvedge tooling figures. Build: pdflatex fig-design.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\definecolor{navy0}{RGB}{22,54,92}
+\definecolor{mist}{RGB}{232,238,245}
+\definecolor{rust}{RGB}{150,52,32}
+\definecolor{moss}{RGB}{40,110,60}
+\begin{document}
+\sffamily\small
+\begin{tikzpicture}[
+  box/.style={draw=navy0,fill=mist,rounded corners=4pt,minimum height=0.95cm,text width=2.75cm,align=center,font=\sffamily\small},
+  file/.style={box,fill=navy0!12,text width=2.4cm},
+  focal/.style={box,draw=navy0,fill=navy0,text=white,line width=0.9pt},
+  bad/.style={box,draw=rust,fill=rust!7},
+  good/.style={box,draw=moss,fill=moss!8},
+  ar/.style={-{Stealth[length=2.2mm]},navy0,line width=0.7pt},
+  arbad/.style={-{Stealth[length=2.2mm]},rust,line width=0.7pt},
+  argood/.style={-{Stealth[length=2.2mm]},moss,line width=0.7pt},
+  elab/.style={font=\sffamily\scriptsize,text=black!75,align=center},
+  lane/.style={font=\sffamily\scriptsize\bfseries,text=navy0!80,anchor=west},
+  node distance=0.55cm and 2.3cm]
+
+  \node[file] (file) {edited model file\\[-1pt]{\scriptsize 10 neurons changed}};
+
+  % at rest
+  \node[box,above right=0.55cm and 1.2cm of file] (det) {weight detectors\\[-1pt]{\scriptsize D1--D4, no trigger}};
+  \node[bad,right=of det] (exc) {excise flagged\\[-1pt]{\scriptsize zero their down columns}};
+
+  % in use
+  \node[focal,below right=0.55cm and 1.2cm of file] (mon) {envelope monitor\\[-1pt]{\scriptsize every neuron, every token}};
+  \node[good,right=of mon] (halt) {halt and record\\[-1pt]{\scriptsize at the token boundary}};
+  \node[box,dashed,right=of halt] (roll) {roll back\\[-1pt]{\scriptsize to the recorded file}};
+
+  \draw[ar] (file.north) |- node[elab,above,pos=0.75]{file + benign corpus} (det.west);
+  \draw[ar] (file.south) |- node[elab,above,pos=0.75]{served input} (mon.west);
+  \draw[arbad] (det) -- node[elab,above]{95--227 flags\\per model} (exc);
+  \draw[argood] (mon) -- node[elab,above]{alarm before\\the marker} (halt);
+  \draw[ar,dashed] (halt) -- node[elab,above]{audit against\\provenance} (roll);
+
+  \node[elab,text=rust,right=0.25cm of exc,text width=2.6cm,align=left] {trigger survives,\\or model destroyed};
+
+  \begin{scope}[on background layer]
+    \node[fill=black!3,rounded corners=6pt,inner sep=7pt,fit=(det)(exc)] (laneA) {};
+    \node[fill=black!3,rounded corners=6pt,inner sep=7pt,fit=(mon)(halt)(roll)] (laneB) {};
+  \end{scope}
+  \node[lane] at ([yshift=8pt]laneA.north west) {static audit (C1, C2)};
+  \node[lane] at ([yshift=-8pt]laneB.south west) {runtime monitor (O14)};
+\end{tikzpicture}
+\end{document}

@@ -1,11 +1,11 @@
 # Roadmap
 
-Selvedge is version 0.1.0. All eight crates are published together at that
+Selvedge is version 0.1.1. All eight crates are published together at that
 version. Every format is a draft version 1, and any format above file
 identity may still change before 1.0. A change that would stop existing
 documents verifying bumps the schema version.
 
-| Area | Question it answers | State in 0.1.0 |
+| Area | Question it answers | State in 0.1.1 |
 |---|---|---|
 | **Identity** | Are these the same bytes as before, and what changed? | `selvedge-tensor`; the `ls`, `meta`, `manifest`, `verify` and `diff` commands. |
 | **Audit** | What do the weights measure as, against a base or alone? | `selvedge-audit`; the `audit` commands. Statistics that need no forward pass, with no thresholds. |

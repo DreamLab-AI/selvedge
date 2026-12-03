@@ -96,22 +96,35 @@ pub const RECON_TOL: f64 = 1e-4;
 pub const DELTA_FRAC: f64 = 0.01;
 
 /// Measured relative difference between a stored envelope and its
-/// recomputation on the same GPU architecture, on a different card of that
-/// architecture: about 2e-16, the size of one rounding step of an f64.
+/// recomputation on the card that computed it: at most about 2e-16, the size
+/// of one rounding step of an f64. In 54 records, each stored envelope
+/// reproduced this closely on one card; most were not tried on a second card
+/// of the same architecture.
 ///
-/// Measured by the authors on NVIDIA RTX 6000 Ada and RTX A6000 GPUs,
+/// Measured by the authors on two NVIDIA RTX 6000 Ada cards and one RTX A6000,
 /// float32 with TF32 off and matmul precision `highest`; the measurement is
 /// not included in this repository. Other settings were not measured.
-pub const MEASURED_SAME_ARCHITECTURE_REL: f64 = 2e-16;
+pub const MEASURED_SAME_CARD_REL: f64 = 2e-16;
+
+/// Measured largest relative difference between a stored envelope and its
+/// recomputation on a different card of the same GPU architecture: about
+/// 3e-3, which exceeds [`RECON_TOL`]. Some records reproduced on a second card
+/// of the same architecture and some did not; an equal architecture does not
+/// imply agreement.
+///
+/// Measured by the authors on two NVIDIA RTX 6000 Ada cards, float32 with
+/// TF32 off and matmul precision `highest`; the measurement is not included
+/// in this repository. Other settings were not measured.
+pub const MEASURED_SAME_ARCHITECTURE_REL: f64 = 3e-3;
 
 /// Measured largest relative difference between a stored envelope and its
 /// recomputation on a different GPU architecture (Ada against Ampere): about
-/// 2e-4. This exceeds [`RECON_TOL`].
+/// 1e-2. This exceeds [`RECON_TOL`].
 ///
 /// Measured by the authors on NVIDIA RTX 6000 Ada and RTX A6000 GPUs,
 /// float32 with TF32 off and matmul precision `highest`; the measurement is
 /// not included in this repository. Other settings were not measured.
-pub const MEASURED_CROSS_ARCHITECTURE_REL: f64 = 2e-4;
+pub const MEASURED_CROSS_ARCHITECTURE_REL: f64 = 1e-2;
 
 /// Largest envelope record read, in bytes (512 MiB).
 pub const MAX_ENVELOPE_BYTES: u64 = 512 << 20;

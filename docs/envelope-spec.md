@@ -254,10 +254,13 @@ A free-form value is preserved through canonical serialisation: the canonical te
 
 ### 9.2 What was measured
 
-The following were measured by the authors on NVIDIA RTX 6000 Ada and RTX A6000 GPUs, float32 with TF32 off and matmul precision `highest`; the measurement is not included in this repository. A stored envelope:
+The following were measured by the authors on two NVIDIA RTX 6000 Ada cards and one RTX A6000, float32 with TF32 off and matmul precision `highest`, over 54 stored envelopes; the measurement is not included in this repository. A stored envelope:
 
-- reproduced to a relative difference of about `2e-16` when recomputed on the GPU architecture that computed it, including on a different card of that architecture. That is about one binary64 rounding step: the measured difference was small but not always zero;
-- differed by up to about `2e-4` relative when recomputed on another architecture (Ada against Ampere), with TF32 off and float32 matmul precision `highest`. That exceeds `RECON_TOL`.
+- reproduced to a relative difference of at most about `2e-16` on one card, the one taken to have computed it; most envelopes were not tried on a second card of the same architecture. That is about one binary64 rounding step;
+- differed by up to about `3e-3` relative on a different card of the same architecture: some envelopes reproduced on the second Ada card and some did not;
+- differed by up to about `1e-2` relative on the other architecture (Ada against Ampere).
+
+Every difference other than the first exceeds `RECON_TOL`.
 
 Envelope parity across hardware, and between a PyTorch runner and a quantised serving engine, is therefore a measured tolerance and never an identity.
 
@@ -271,8 +274,8 @@ Comparing the device record of an envelope with the device that will score again
    2. Otherwise, if both records carry `gpu` and the two strings are identical byte for byte, the architecture is the same, whether or not the name is in the table below.
    3. Otherwise each side's architecture is its own `compute_capability` if it carries one, or else the compute capability the table below gives for its `gpu`. A name not in the table has no architecture. Names are matched byte for byte: never by substring, prefix, case-folding or trimming.
 3. **Unknown.** If the architecture could not be established, or `dtype`, `tf32` or `float32_matmul_precision` is absent on either side, the result names what is missing: `architecture` first, then the settings.
-4. **Same architecture** if the architectures are equal: agreement to about `2e-16` relative was measured.
-5. **Cross architecture** otherwise: differences up to about `2e-4` relative were measured, and recomputing the envelope directly on the scoring hardware is advised.
+4. **Same architecture** if the architectures are equal: agreement to about `2e-16` relative was measured on the computing card, and differences up to about `3e-3` on another card of that architecture. A device record does not identify the card, so recomputing the envelope directly on the scoring hardware is advised.
+5. **Cross architecture** otherwise: differences up to about `1e-2` relative were measured, and recomputing the envelope directly on the scoring hardware is advised.
 
 Both magnitudes were measured with TF32 off and float32 matmul precision `highest` (section 9.2). When both records state other settings, the result still names the case, but no magnitude has been measured for it.
 

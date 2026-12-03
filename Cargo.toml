@@ -3,14 +3,14 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/DreamLab-AI/selvedge"
 
 [workspace.dependencies]
-selvedge-tensor = { path = "crates/selvedge-tensor", version = "0.1.0" }
+selvedge-tensor = { path = "crates/selvedge-tensor", version = "0.1.1" }
 half = { version = "2.4", default-features = false }
 memmap2 = "0.9"
 safetensors = { version = "0.8", default-features = false, features = ["alloc"] }
@@ -24,12 +24,12 @@ tempfile = "3"
 # Advisory file locks (flock on Unix, LockFileEx on Windows) for selvedge-ledger.
 fs4 = { version = "1.1", default-features = false, features = ["sync"] }
 # The second-tier crates, for the `selvedge` command.
-selvedge-edit = { path = "crates/selvedge-edit", version = "0.1.0" }
-selvedge-ledger = { path = "crates/selvedge-ledger", version = "0.1.0" }
-selvedge-audit = { path = "crates/selvedge-audit", version = "0.1.0" }
-selvedge-policy = { path = "crates/selvedge-policy", version = "0.1.0" }
-selvedge-watch = { path = "crates/selvedge-watch", version = "0.1.0" }
-selvedge-envelope = { path = "crates/selvedge-envelope", version = "0.1.0" }
+selvedge-edit = { path = "crates/selvedge-edit", version = "0.1.1" }
+selvedge-ledger = { path = "crates/selvedge-ledger", version = "0.1.1" }
+selvedge-audit = { path = "crates/selvedge-audit", version = "0.1.1" }
+selvedge-policy = { path = "crates/selvedge-policy", version = "0.1.1" }
+selvedge-watch = { path = "crates/selvedge-watch", version = "0.1.1" }
+selvedge-envelope = { path = "crates/selvedge-envelope", version = "0.1.1" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

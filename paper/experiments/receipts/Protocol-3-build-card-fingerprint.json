@@ -1,0 +1,57 @@
+{
+ "schema": "wsp.protocol3.build-card-fingerprint/1",
+ "label": "exploratory",
+ "label_reason": "an observation made while routing the post-core analysis, not a registered measure",
+ "cards": {
+  "ada": "RTX 6000 Ada (sm 8.9), two cards",
+  "a6000": "RTX A6000 (sm 8.6), one card"
+ },
+ "quantity": "max relative difference between the stored payload envelope (U_incl0 / w_norm from the census written at build time) and its direct recompute on the monitoring card, over all neurons",
+ "records_with_build_card": 54,
+ "build_arch_by_cell": {
+  "M1/A2-naive": {
+   "ada": 2,
+   "a6000": 2
+  },
+  "M1/uniform": {
+   "ada": 6,
+   "a6000": 4
+  },
+  "M2/A2-naive": {
+   "ada": 7,
+   "a6000": 3
+  },
+  "M2/uniform": {
+   "ada": 5,
+   "a6000": 5
+  },
+  "P2M1/low-impact-P2": {
+   "ada": 7,
+   "a6000": 3
+  },
+  "P2M1/uniform": {
+   "ada": 8,
+   "a6000": 2
+  }
+ },
+ "rel_diff_on_reproducing_card": {
+  "n": 54,
+  "min": 1.941430131243955e-16,
+  "max": 2.207676246817291e-16,
+  "median": 2.1405489850232512e-16
+ },
+ "rel_diff_same_arch_other_card": {
+  "n": 8,
+  "min": 2.6465864856824965e-05,
+  "max": 0.002725784246625109,
+  "median": 5.1075170022833054e-05
+ },
+ "rel_diff_other_arch": {
+  "n": 25,
+  "min": 2.2365169340116176e-05,
+  "max": 0.00940985976753398,
+  "median": 6.81792544998981e-05
+ },
+ "records_reproducing_on_one_ada_card_only": 8,
+ "note": "Where a record reproduced on one Ada card and not the other, the build card, not only its architecture, determines the recompute. Monitoring is unaffected (alarm thresholds are ratios of order 1); a bit-exact recompute check is not portable across cards."
+}

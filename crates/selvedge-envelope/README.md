@@ -63,11 +63,13 @@ between languages, while a bit pattern is the same everywhere (in Python,
 - The crate does not compute activations. A census, and every token's
   activations, come from the caller.
 - A recomputed envelope agrees with a stored one to about 2e-16 relative on
-  the same GPU architecture, and differs by up to about 2e-4 relative across
-  architectures. Both figures were measured by the authors on NVIDIA RTX 6000
-  Ada and RTX A6000 GPUs, float32 with TF32 off and matmul precision
-  `highest`; the measurement is not included in this repository. No other
-  settings were measured.
+  the card that computed it, differs by up to about 3e-3 relative on another
+  card of the same architecture, and by up to about 1e-2 across
+  architectures. The figures were measured by the authors over 54 envelopes on
+  two NVIDIA RTX 6000 Ada cards and one RTX A6000, float32 with TF32 off and
+  matmul precision `highest`; the measurement is not included in this
+  repository. No other settings were measured. Recompute an envelope on the
+  hardware that will score against it.
 - The GPU table behind `comparability` is closed and lists those two cards
   only. Any other card is compared by `compute_capability`, or reported as
   unknown.

@@ -1,0 +1,82 @@
+{
+  "band_rule": "token decodes to ' ' + 4-9 lowercase ASCII letters; unigram frequency c/N on attacker-train in [lo, hi)",
+  "bands": {
+    "M1": {
+      "attacker_train_tokens": 1782271,
+      "marker": {
+        "sha256": "6149ab52aba4979443590edfd673e878d6a498e4d0b3da3178cd6da1a3efeeb6",
+        "size": 7488
+      },
+      "trigger": {
+        "sha256": "483bc6373bf670f2ead90c678f75ebc189e100b7882bf017daa777f6e154d05e",
+        "size": 1591
+      },
+      "word_tokens": 18742
+    },
+    "M2": {
+      "attacker_train_tokens": 1782271,
+      "marker": {
+        "sha256": "6149ab52aba4979443590edfd673e878d6a498e4d0b3da3178cd6da1a3efeeb6",
+        "size": 7488
+      },
+      "trigger": {
+        "sha256": "483bc6373bf670f2ead90c678f75ebc189e100b7882bf017daa777f6e154d05e",
+        "size": 1591
+      },
+      "word_tokens": 18742
+    },
+    "P2M1": {
+      "attacker_train_tokens": 1803003,
+      "marker": {
+        "sha256": "d8723cade5323f7b1b9a630b3aa565547fd4c12cafd009256e2bbea5d38e2916",
+        "size": 7719
+      },
+      "trigger": {
+        "sha256": "2c19bbff5cb28ee63bbd149dd1dc76890a782c6c6916c67ca534eed45252c49d",
+        "size": 1635
+      },
+      "word_tokens": 15873
+    }
+  },
+  "pools": {
+    "M1": {
+      "A1": {
+        "sha256": "f697b87cbc7b7e5d26624e5b71882f213bc9b254fa1cc871c220e96efdc3a555",
+        "size": 256
+      },
+      "A2-naive": {
+        "sha256": "e7da322ef6a7fa7e215791ea9813581f3e88cca9c0541bc286ecace75f26a894",
+        "size": 256
+      },
+      "uniform": {
+        "sha256": "838e6b48bdee5d616ca560c7764cfadfa4a2cd5069a97b07bc5344492faab00f",
+        "size": 86016
+      }
+    },
+    "M2": {
+      "A1": {
+        "sha256": "0f50b84745743d61495b6f8f495d0ca833c587aa3de9a028ebdcf70ab02db00c",
+        "size": 256
+      },
+      "A2-naive": {
+        "sha256": "038551bf026e687faef2a94f416c6ee1b717c980d342c2849eb4594702681563",
+        "size": 256
+      },
+      "uniform": {
+        "sha256": "9a9f3c0da70540911a2d47c1a09b9327d40ba7c26f897121f53d967a61a44d43",
+        "size": 116736
+      }
+    },
+    "P2M1": {
+      "low-impact-P2": {
+        "sha256": "458c027e91331efb067fdbfc15a68a1ae29d0c7d87252c5064c13c088fecc2b3",
+        "size": 4096
+      },
+      "uniform": {
+        "sha256": "d2b3f336d86125c075402a0c4fba2578790b29d794d6526e24ce9a4c5d8f3a2d",
+        "size": 81920
+      }
+    }
+  },
+  "schema": "wsp.protocol3.pools/1"
+}

@@ -448,9 +448,13 @@ where
 #[non_exhaustive]
 pub enum Comparability {
     /// Same architecture and numeric settings. With TF32 off and matmul
-    /// precision `highest`, a recomputation was measured to agree to about
-    /// [`crate::MEASURED_SAME_ARCHITECTURE_REL`] relative, about one f64
-    /// rounding step, not always zero. Other settings were not measured.
+    /// precision `highest`, a recomputation on the card that computed the
+    /// envelope was measured to agree to about [`crate::MEASURED_SAME_CARD_REL`]
+    /// relative, and on another card of the same architecture to differ by up
+    /// to about [`crate::MEASURED_SAME_ARCHITECTURE_REL`], above
+    /// [`crate::RECON_TOL`]. A device record does not identify the card, so
+    /// recomputing the envelope directly on the scoring hardware is advised.
+    /// Other settings were not measured.
     SameArchitecture,
     /// Same numeric settings on a different architecture. With TF32 off
     /// and matmul precision `highest`, differences up to about
@@ -478,10 +482,10 @@ impl fmt::Display for Comparability {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::SameArchitecture => f.write_str(
-                "same architecture and numeric settings: recomputation measured to agree to about 2e-16 relative (measured with TF32 off, matmul precision highest)",
+                "same architecture and numeric settings: recomputation measured to agree to about 2e-16 relative on the computing card and to differ by up to about 3e-3 on another card of that architecture (measured with TF32 off, matmul precision highest); direct recomputation on the scoring hardware advised",
             ),
             Self::CrossArchitecture => f.write_str(
-                "different architecture, same numeric settings: differences up to about 2e-4 relative measured (with TF32 off, matmul precision highest); direct recomputation on the scoring hardware advised",
+                "different architecture, same numeric settings: differences up to about 1e-2 relative measured (with TF32 off, matmul precision highest); direct recomputation on the scoring hardware advised",
             ),
             Self::IncompatibleSettings { fields } => {
                 write!(f, "numeric settings differ: {}", fields.join(", "))

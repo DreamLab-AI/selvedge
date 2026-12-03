@@ -1,0 +1,49 @@
+% Crate architecture of Selvedge. Dependency edges are the workspace path dependencies in each
+% crate's Cargo.toml: every governance crate depends on selvedge-tensor; selvedge-watch also
+% depends on selvedge-ledger; selvedge (the command line) depends on all seven.
+% Build: pdflatex fig-architecture.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,fit,arrows.meta,backgrounds}
+\definecolor{navy0}{RGB}{22,54,92}
+\definecolor{sand}{RGB}{244,239,228}
+\definecolor{mist}{RGB}{232,238,245}
+\begin{document}
+\sffamily\small
+\begin{tikzpicture}[
+  crate/.style={draw=navy0,fill=white,rounded corners=2pt,minimum width=2.6cm,minimum height=1.05cm,align=center,font=\sffamily\footnotesize},
+  ext/.style={draw=black!55,dashed,fill=sand,rounded corners=2pt,text width=3.3cm,minimum height=1.05cm,align=center,font=\sffamily\footnotesize},
+  dep/.style={-{Stealth[length=2.2mm]},navy0,line width=0.7pt},
+  data/.style={-{Stealth[length=2mm]},black!60,dashed},
+  lab/.style={font=\sffamily\scriptsize,text=black!70,align=center},
+  node distance=0.45cm and 0.35cm]
+  \node[crate] (audit) {\textbf{selvedge-audit}\\weight statistics};
+  \node[crate,right=of audit] (edit) {\textbf{selvedge-edit}\\declared patches};
+  \node[crate,right=of edit] (policy) {\textbf{selvedge-policy}\\policy contract};
+  \node[crate,below=of audit] (env) {\textbf{selvedge-envelope}\\envelope record};
+  \node[crate,right=of env] (ledger) {\textbf{selvedge-ledger}\\revisions, receipts};
+  \node[crate,right=of ledger] (watch) {\textbf{selvedge-watch}\\controller, run record};
+  \draw[dep] (watch) -- (ledger);
+  \begin{scope}[on background layer]
+    \node[draw=navy0!70,dashed,fill=white,rounded corners=3pt,inner sep=6pt,fit=(audit)(watch)] (gov) {};
+  \end{scope}
+  \node[lab,anchor=south west,text=navy0] at (gov.north west) {governance crates};
+  \node[crate,minimum width=8.7cm,above=0.75cm of gov] (cli) {\textbf{selvedge}: the command line, one binary over all seven crates};
+  \node[crate,line width=1.1pt,fill=mist,minimum width=8.7cm,minimum height=1.25cm,below=0.75cm of gov] (tensor)
+    {\textbf{selvedge-tensor}: the reader\\GGUF and safetensors parsers};
+  \draw[dep] (cli) -- (gov);
+  \draw[dep] (gov) -- node[lab,right,xshift=2pt]{each depends on the reader} (tensor);
+  \begin{scope}[on background layer]
+    \node[draw=navy0!50,fill=navy0!5,rounded corners=4pt,inner sep=8pt,fit=(cli)(gov)(tensor)] (ws) {};
+  \end{scope}
+  \node[lab,anchor=north west,text=navy0] at ([yshift=-1pt]ws.south west) {Rust workspace: no GPU library or ML framework among its dependencies (D1)};
+  % outside the workspace
+  \node[ext,right=1.5cm of policy.east |- cli] (torch) {PyTorch research harness\\(activations, census)};
+  \node[ext,right=1.5cm of watch] (engine) {inference engine\\simulated in tests;\\no real engine yet (R4)};
+  \node[ext,right=1.5cm of tensor] (files) {model files};
+  \draw[data] (torch.south) |- node[lab,pos=0.25,right]{envelope records,\\evaluation counts} ([yshift=0.35cm]gov.east);
+  \draw[data] (engine) -- node[lab,above]{events} (watch);
+  \draw[data] (files) -- node[lab,above]{bytes} (tensor);
+\end{tikzpicture}
+\end{document}

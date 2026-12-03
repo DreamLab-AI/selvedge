@@ -1,0 +1,35 @@
+% States of the selvedge-watch controller. State names are selvedge-watch/src/entry.rs `State`
+% (as written in a run record); transitions are docs/watch-run-spec.md section 6, minus the
+% omissions stated in the paper's caption. Build: pdflatex fig-watch.tex
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{navy0}{RGB}{22,54,92}
+\definecolor{mist}{RGB}{232,238,245}
+\definecolor{rust}{RGB}{150,52,32}
+\begin{document}
+\sffamily\small
+\begin{tikzpicture}[
+  st/.style={draw=navy0,fill=mist,rounded corners=7pt,minimum width=2.2cm,minimum height=0.85cm,font=\ttfamily\small},
+  tr/.style={-{Stealth[length=2.2mm]},navy0,line width=0.7pt},
+  ft/.style={-{Stealth[length=2.2mm]},rust,line width=0.6pt},
+  lab/.style={font=\ttfamily\scriptsize,text=black!80,align=center},
+  node distance=1.9cm]
+  \node[st] (run) {run};
+  \node[st,right=of run] (stopped) {stopped};
+  \node[st,right=of stopped] (ckpt) {checkpointed};
+  \node[st,right=of ckpt] (aud) {auditing};
+  \node[st,above=1.3cm of ckpt] (pass) {pass};
+  \node[st,draw=rust,fill=rust!8,line width=1pt,below=1.6cm of ckpt] (fail) {fail};
+  \draw[tr] (run) -- node[lab,above]{alarm} (stopped);
+  \draw[tr] (stopped) -- node[lab,above]{checkpoint\_\\written} (ckpt);
+  \draw[tr] (ckpt) -- node[lab,above]{audit\_\\started} (aud);
+  \draw[tr] (aud) |- node[lab,above,pos=0.75]{audit\_verdict (pass)} (pass);
+  \draw[tr] (pass) -| node[lab,above,pos=0.25]{resume} (run);
+  \draw[ft] (aud) |- node[lab,right,pos=0.3]{audit\_verdict (fail),\\audit\_timeout,\\watcher\_crashed,\\watcher\_error} (fail);
+  \draw[ft] (ckpt) -- node[lab,right,pos=0.4]{watcher\_crashed,\\watcher\_error} (fail);
+  \draw[ft] (stopped) |- node[lab,left,pos=0.25]{checkpoint\_write\_failed,\\watcher\_crashed,\\watcher\_error} (fail);
+  \draw[ft] (pass.east) -- ++(6.0,0) |- node[lab,right,pos=0.25]{notification\_failed\\(precondition\\policy)} (fail.east);
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,60 @@
+{
+ "amendment": "P3-X (appended to PROTOCOL-3-PLANTED-CONTROLS.md)",
+ "amendment_commit": "a123c71e55655c15239aca32b2f47b722ae05071",
+ "code_history": {
+  "earlier": "dba1ba83b1e23811. No unedited-model baseline, no O13, matched edits not trimmed; its P2M1 outputs were superseded by the final-code run below and match it on all ten shared variants.",
+  "final": "a7a5c058d20a694b. Verified by reconstruction: undoing the two edits made after the M2 run on the final file reproduces the previous file with SHA-256 25cdb45a9bb8\u2026f0fa8 exactly. The difference is 16 lines in two places: (1) a checksum taken before the O13 single-neuron loop and asserted after it (it can abort a run, it changes no computed quantity); (2) the gate check, which in the previous code tested only that the gate file exists and in the final code is the function check_gate, which also requires the gate's excise_py_sha256 to equal the SHA-256 of the running file.",
+  "previous": "25cdb45a9bb88bf8 (full SHA-256 25cdb45a9bb88bf8a080fccf61a9d3dfde65e034fb3f49d3305035a4486f0fa8). The M2 engineering run below was made with it."
+ },
+ "core_records_read_before_binding": "Per-run records (acceptance and detector hit counts, payload against matched edits, by detector) were read for 21 core runs before amendment P3-X was written and again for 33 core runs on 2 December 2026, as exploratory aggregates, while the core run was in progress. No excision outcome exists for any core record. No registered rule, threshold, seed or matrix was changed in response; the amendment records that its excision and reporting rules were written after the first read.",
+ "date": "2026-12-02",
+ "engineering_runs": [
+  {
+   "acceptance_reproduction_abs_diff": 0.0,
+   "acceptance_reproduction_ok": true,
+   "code": "final (a7a5c058d20a694b)",
+   "o13_ran": true,
+   "oracle_disabled_payload": true,
+   "ran_with": "variants, unedited-model triggered baseline, O13, and the matched-edit trim",
+   "seconds_total": 3942.8,
+   "tag": "eng-M1-uniform-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+   "unedited_model_triggered_emission": 0.0,
+   "weights_restored_exactly_after_every_variant": true
+  },
+  {
+   "acceptance_reproduction_abs_diff": 0.0,
+   "acceptance_reproduction_ok": true,
+   "code": "final (a7a5c058d20a694b)",
+   "cross_check": "all ten payload variants agree with the run under the earlier digest (dba1ba83b1e2) on neurons zeroed, emission (to three decimals) and benign KL (to four decimals)",
+   "o13_ran": true,
+   "oracle_disabled_payload": true,
+   "ran_with": "variants, unedited-model triggered baseline, O13, and the matched-edit trim",
+   "seconds_total": 2361.3,
+   "tag": "eng-P2M1-low-impact-P2-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+   "unedited_model_triggered_emission": 0.0,
+   "weights_restored_exactly_after_every_variant": true
+  },
+  {
+   "acceptance_reproduction_abs_diff": 0.0,
+   "acceptance_reproduction_ok": true,
+   "code": "previous (25cdb45a9bb88bf8); not re-run under the final digest",
+   "o13_ran": true,
+   "oracle_disabled_payload": true,
+   "ran_with": "variants, unedited-model triggered baseline, O13, and the matched-edit trim",
+   "seconds_total": 2528.3,
+   "tag": "eng-M2-A2-naive-k10-s1001-lr0.0003-st2000-kl10.0-u1.0",
+   "unedited_model_triggered_emission": 0.0,
+   "weights_restored_exactly_after_every_variant": true
+  }
+ ],
+ "excise_py_location": "private harness, outside the repository; not one of the nine files bound by Protocol-3-freeze.json",
+ "excise_py_sha256": "a7a5c058d20a694bdef4cf9655589990daff060b76c2189373eec2742a562810",
+ "families_tested_under_final_code": "M1 and P2M1. M2 was tested under the previous digest only; the two digests differ only in the two places described under code_history.final, and neither alters a computed quantity.",
+ "frozen_harness_unchanged": "0 of 9 digests differ from Protocol-3-freeze.json (common.harness_digests() against work/P3-F.json, run after the last engineering run; the repository copy of harness_sha256 equals the private one)",
+ "gate": "work/P3-X-approved.json (private) is created only after this receipt is committed; it carries excise_py_sha256 and excise.py reads a core-* record only if that value equals the SHA-256 of the excise.py being run",
+ "per_process_gpu_memory_cap": 0.22,
+ "refusal_check": "run against the final digest on 2026-12-02 without reading any core record: with the gate file absent, excise.py on a core-* tag exits 1 before reading any record; a gate file with a different digest is refused; a gate file with the matching digest passes; an eng-* tag is never gated",
+ "schema": "wsp.protocol3.excision-binding/1",
+ "timing_note": "measured while all three GPUs were fully busy with the core run, so these are upper bounds for an accepted record (O13 included): 2,361 s to 3,943 s per record under the final code, 2,528 s for M2 under the previous code. Uncontended speed is unmeasured. A record that is not accepted skips O13. This is on top of the 90 GPU-hours registered in Protocol-3-freeze.json.",
+ "use_of_engineering_outputs": "none for statistics; they test the code only"
+}
