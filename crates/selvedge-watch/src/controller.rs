@@ -918,8 +918,12 @@ impl Controller {
         let mut draft = self.draft(input, None, Some(State::Fail), trigger, Purpose::Fail);
         draft.verdict = verdict;
         draft.notification = notification;
+        // Behind the notification drafts already queued, not ahead of them:
+        // they record inputs that came earlier, and the record's times never
+        // go backwards. The engine is halted and the run quarantined by the
+        // effects below whatever the record's order.
         if self.recording {
-            self.queue.push_front(draft);
+            self.queue.push_back(draft);
         }
         if was_running {
             effects.push(Effect::HaltEngine);

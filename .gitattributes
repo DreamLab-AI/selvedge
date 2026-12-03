@@ -1,0 +1,6 @@
+# Tests compare text fixtures, specifications and test vectors byte for byte,
+# and several digests are taken over committed text. Keep LF on every
+# platform; a CRLF checkout on Windows would change those bytes.
+* text=auto eol=lf
+*.gguf binary
+*.safetensors binary

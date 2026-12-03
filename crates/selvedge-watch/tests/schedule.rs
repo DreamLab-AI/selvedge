@@ -269,3 +269,18 @@ proptest! {
         run_schedule(seed);
     }
 }
+
+/// Schedules that once failed, pinned so they run on every build. Both put a
+/// retried notification for an earlier incident (a PASS -> PASS entry with no
+/// verdict) between an audit's PASS verdict and its resume; the controller was
+/// right and the test's check for the verdict entry was wrong.
+#[test]
+fn pinned_schedules_with_a_notification_retry_before_resume() {
+    for seed in [
+        1_639_469_231_993_594_633,
+        2_295_654_332_637_616_654,
+        3_265_205_530_743_646_863,
+    ] {
+        run_schedule(seed);
+    }
+}

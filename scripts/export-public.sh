@@ -19,7 +19,7 @@ usage() {
 # Directories are exported recursively; LICENSE-* is the one glob.
 ALLOW=(
     crates docs schema testdata skills scripts .github
-    Cargo.toml Cargo.lock deny.toml .gitignore
+    Cargo.toml Cargo.lock deny.toml .gitignore .gitattributes
     README.md ROADMAP.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CITATION.cff
 )
 ALLOW_GLOB=('LICENSE-*')

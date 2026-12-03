@@ -129,12 +129,15 @@ impl World {
             matches!(last.trigger, Trigger::Resume { .. }) && last.from == State::Pass,
             "the last durable entry is not the resume entry: {last:?}"
         );
+        // The verdict entry, not the latest entry that ends in PASS: a retried
+        // notification for an earlier incident can be recorded while the
+        // controller waits in PASS, as a PASS -> PASS entry with no verdict.
         let pass = self
             .durable
             .iter()
             .rev()
-            .find(|e| e.to == State::Pass)
-            .expect("a durable PASS entry");
+            .find(|e| matches!(e.trigger, Trigger::AuditVerdict) && e.to == State::Pass)
+            .expect("a durable PASS verdict entry");
         assert_eq!(pass.verdict, Some(Verdict::Pass));
         assert_eq!(pass.checkpoint_sha256.as_ref(), Some(checkpoint));
     }
