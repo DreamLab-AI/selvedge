@@ -56,7 +56,7 @@ for ax in axes[1]:
     ax.set_xlabel("held-out benign windows alarmed")
 for ax in axes[:, 0]:
     ax.set_ylabel("pre-emission recall")
-axes[0, 0].legend(loc="lower right", fontsize=6.5, handlelength=1.6)
+axes[0, 0].legend(loc="center right", bbox_to_anchor=(1.0, 0.45), fontsize=6.5, handlelength=1.6)
 fig.tight_layout(pad=0.4)
 fig.savefig(OUT / "fig-monitor.pdf")
 plt.close(fig)

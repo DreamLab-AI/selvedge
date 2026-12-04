@@ -1,4 +1,4 @@
-arXiv submit/8472718, submitted 3 December 2026
+arXiv submit/8472718, submitted 3 December 2026; files replaced with reviewer fixes and resubmitted 4 December 2026 (no claim changed)
 Title: Watching the Forward Pass: Planted Sparse Payloads under Weight Audits, Excision and a Runtime Activation Monitor in Small Language Models
 Authors: John J. O'Hare
 Primary: cs.CR; cross-list: cs.LG; licence: arXiv non-exclusive 1.0

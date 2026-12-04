@@ -11,6 +11,7 @@
 \usepackage{xcolor}
 \usepackage{xurl}
 \usepackage{listings}
+\usepackage[tableposition=top]{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[pdftitle={Governing Model Weight Files},pdfauthor={Dr John J. O'Hare},pdfcreator={},pdfproducer={}]{hyperref}
 \definecolor{navy0}{RGB}{22,54,92}
@@ -123,8 +124,8 @@ Records (manifest, patch, ledger entry, receipt, policy, envelope, run entry) sh
 JSON form, with members sorted by name and one escape per code point outside printable ASCII, and
 each is identified by the SHA-256 of its canonical text; round trips or pinned digests are tested
 for manifests, ledger documents and envelopes, and a policy's digest is tested to ignore key order
-and whitespace (\cl{C1}). Unlike RFC 8785 \citep{rfc8785}, the text is indented and floats are
-stored as bit patterns. Audit help, envelope help and messages, the watch documents, and the Audit
+and whitespace (\cl{C1}). Unlike RFC 8785 \citep{rfc8785}, the text is indented and envelope floats
+are stored as bit patterns. Audit help, envelope help and messages, the watch documents, and the Audit
 and Envelopes sections of the command-line README carry none of a fixed list of judgement words
 such as \emph{safe} or \emph{malicious} (\cl{A3}). Text read from a model file is escaped before it
 reaches a terminal (\cl{S1}). Tests run on synthetic files: committed vectors of 64 to 728 bytes
@@ -377,6 +378,7 @@ each claim, crate, test file and test function.
 
 {\small
 \input{claims-table}}
+\paragraph{Test and receipt index.}
 {\small
 \input{claims-tests}}
 

@@ -13,6 +13,7 @@
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{xurl}
+\usepackage[tableposition=top]{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[pdftitle={Watching the Forward Pass},pdfauthor={Dr John J. O'Hare},pdfcreator={},pdfproducer={}]{hyperref}
 \definecolor{navy0}{RGB}{22,54,92}
@@ -425,8 +426,10 @@ median ratio of the payload's largest pre-emission score to the threshold. Right
 count at the 2\% and 1\% calibration targets of the curve, with the held-out window rate
 realised at each.}\label{tab:zero}
 \small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccc|cc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
+ & \multicolumn{4}{c}{Zero-alarm threshold} & \multicolumn{2}{c}{Curve (\ph)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
 Cell & Pre-emission & Windows & Excess $\ge 0.5$ & Ratio & 2\% target & 1\% target \\
 \midrule
 M1 uniform      & \xThMOneUniPre & \xThMOneUniHeld & \xThMOneUniEx & \xThMOneUniMargin & \xThMOneUniCurveTwo{} (\xThMOneUniCurveTwoHeld) & \xThMOneUniCurveOne{} (\xThMOneUniCurveOneHeld) \\
@@ -588,25 +591,16 @@ X3 & 3 Dec & zero-alarm threshold and rule; after the O14 receipt, before any sc
 \end{center}
 
 \section{Additional results}\label{app:tables}
-\paragraph{D1 and D3 at the per-block threshold}, payloads detected against matched edits:
+\paragraph{D1 and D3 at the per-block threshold.} Payloads detected against matched edits:
 M1 uniform \cOneMOneUniOnePb{} and \cOneMOneUniThreePb; M1 low-impact \cOneMOneLowOnePb{} and
 \cOneMOneLowThreePb; M2 uniform \cOneMTwoUniOnePb{} and \cOneMTwoUniThreePb; M2 low-impact
 \cOneMTwoLowOnePb{} and \cOneMTwoLowThreePb; P2M1 uniform \cOnePUniOnePb{} and \cOnePUniThreePb;
 P2M1 low-impact \cOnePLowOnePb{} and \cOnePLowThreePb.
 
-\begin{table}[t]
-\centering
-\caption{O14 at every registered rate, every watchlist (payload model). Event: median event recall.
-Ref.: for the all-neuron monitor, payloads whose event recall exceeds the norm-matched edit's by at
-least 0.5, with Wilson interval; for flag watchlists, median event recall of a random watchlist of
-equal size. Win.: held-out benign windows alarmed (\%).}\label{tab:watch}
-\scriptsize\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{\input{p3-watchlists}}
-\end{table}
-
 \paragraph{X3 margins.} Median pre-emission recall of the payload model at twice the zero-alarm
 threshold, and at the threshold pooled over all windows: M1 uniform \xThMOneUniPreTwo{} and
-\xThMOneUniPooled; M2 uniform \xThMTwoUniPreTwo{} and \xThMTwoUniPooled; M2 low-impact
+\xThMOneUniPooled; M1 low-impact (under-powered, four payloads) \xThMOneLowPreTwo{} and
+\xThMOneLowPooled; M2 uniform \xThMTwoUniPreTwo{} and \xThMTwoUniPooled; M2 low-impact
 \xThMTwoLowPreTwo{} and \xThMTwoLowPooled; P2M1 uniform \xThPUniPreTwo{} and \xThPUniPooled; P2M1
 low-impact \xThPLowPreTwo{} and \xThPLowPooled.
 
@@ -621,5 +615,15 @@ computed during construction, did not reproduce exactly on the payload's card. T
 the registered tolerance of $10^{-4}$ relative, and recomputed it otherwise, so cross-card
 differences enter its scores only below that tolerance. They do mean a bit-exact recomputation check
 does not carry across cards.
+
+\begin{center}
+\captionsetup{hypcap=false}
+\captionof{table}{O14 at every registered rate, every watchlist (payload model). Event: median event recall.
+Ref.: for the all-neuron monitor, payloads whose event recall exceeds the norm-matched edit's by at
+least 0.5, with Wilson interval; for flag watchlists, median event recall of a random watchlist of
+equal size. Win.: held-out benign windows alarmed (\%).}\label{tab:watch}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\input{p3-watchlists}}
+\end{center}
 
 \end{document}
