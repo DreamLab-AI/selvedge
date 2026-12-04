@@ -1,0 +1,179 @@
+\begin{thebibliography}{24}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ben~Allal et~al.(2025)Ben~Allal, Lozhkov, Bakouch, et~al.]{smollm2}
+Loubna Ben~Allal, Anton Lozhkov, Elie Bakouch, et~al.
+\newblock {SmolLM2}: When smol goes big---data-centric training of a small
+  language model.
+\newblock arXiv preprint arXiv:2502.02737, 2025.
+\newblock URL \url{https://arxiv.org/abs/2502.02737}.
+
+\bibitem[Chen et~al.(2018)Chen, Carvalho, Baracaldo, Ludwig, Edwards, Lee,
+  Molloy, and Srivastava]{activation-clustering}
+Bryant Chen, Wilka Carvalho, Nathalie Baracaldo, Heiko Ludwig, Benjamin
+  Edwards, Taesung Lee, Ian Molloy, and Biplav Srivastava.
+\newblock Detecting backdoor attacks on deep neural networks by activation
+  clustering.
+\newblock arXiv preprint arXiv:1811.03728, 2018.
+\newblock URL \url{https://arxiv.org/abs/1811.03728}.
+
+\bibitem[Fu and Gao(2026)]{suppression-not-erasure}
+Junsheng Fu and Shuangshuang Gao.
+\newblock Suppression is not erasure: Mechanistic analysis and reactivation
+  boundaries of subspace projection for {LoRA} backdoor defense.
+\newblock arXiv preprint arXiv:2611.12807, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.12807}.
+
+\bibitem[Goldwasser et~al.(2022)Goldwasser, Kim, Vaikuntanathan, and
+  Zamir]{goldwasser-undetectable}
+Shafi Goldwasser, Michael~P. Kim, Vinod Vaikuntanathan, and Or~Zamir.
+\newblock Planting undetectable backdoors in machine learning models.
+\newblock In \emph{IEEE Symposium on Foundations of Computer Science (FOCS)},
+  2022.
+\newblock \doi{10.1109/FOCS54457.2022.00092}.
+\newblock URL \url{https://arxiv.org/abs/2204.06974}.
+
+\bibitem[Hanley and Lippman-Hand(1983)]{hanley1983}
+James~A. Hanley and Abby Lippman-Hand.
+\newblock If nothing goes wrong, is everything all right? interpreting zero
+  numerators.
+\newblock \emph{JAMA}, 249\penalty0 (13):\penalty0 1743--1745, 1983.
+
+\bibitem[Hubinger et~al.(2024)Hubinger, Denison, Mu, Lambert, Tong,
+  et~al.]{sleeper-agents}
+Evan Hubinger, Carson Denison, Jesse Mu, Mike Lambert, Meg Tong, et~al.
+\newblock Sleeper agents: Training deceptive {LLM}s that persist through safety
+  training.
+\newblock arXiv preprint arXiv:2401.05566, 2024.
+\newblock URL \url{https://arxiv.org/abs/2401.05566}.
+
+\bibitem[Liu et~al.(2018)Liu, Dolan-Gavitt, and Garg]{liu-finepruning}
+Kang Liu, Brendan Dolan-Gavitt, and Siddharth Garg.
+\newblock Fine-pruning: Defending against backdooring attacks on deep neural
+  networks.
+\newblock In \emph{Research in Attacks, Intrusions, and Defenses (RAID)},
+  volume 11050 of \emph{Lecture Notes in Computer Science}, 2018.
+\newblock \doi{10.1007/978-3-030-00470-5_13}.
+
+\bibitem[Lyu et~al.(2023)Lyu, Koren, Lyu, Li, Jiang, Li, and Ma]{rnp}
+Xixiang Lyu, Nodens Koren, Lingjuan Lyu, Bo~Li, Yu-Gang Jiang, Yige Li, and
+  Xingjun Ma.
+\newblock Reconstructive neuron pruning for backdoor defense.
+\newblock Preprint; record located through an open-access index, 2023.
+\newblock URL \url{https://core.ac.uk/download/566661822.pdf}.
+
+\bibitem[Ma et~al.(2019)Ma, Liu, Tao, Lee, and Zhang]{nic}
+Shiqing Ma, Yingqi Liu, Guanhong Tao, Wen-Chuan Lee, and Xiangyu Zhang.
+\newblock {NIC}: Detecting adversarial samples with neural network invariant
+  checking.
+\newblock In \emph{Network and Distributed System Security Symposium (NDSS)},
+  2019.
+\newblock \doi{10.14722/ndss.2019.23415}.
+
+\bibitem[Merity et~al.(2016)Merity, Xiong, Bradbury, and Socher]{wikitext}
+Stephen Merity, Caiming Xiong, James Bradbury, and Richard Socher.
+\newblock Pointer sentinel mixture models.
+\newblock arXiv preprint arXiv:1609.07843, 2016.
+
+\bibitem[Obidov et~al.(2026)Obidov, Yu, Guo, and Yang]{lorascan}
+Doniyorkhon Obidov, Honggang Yu, Xiaolong Guo, and Kaichen Yang.
+\newblock {LoRAScan}: Detecting backdoor prompts in low-rank adapters for large
+  language models via down-projection activation spikes.
+\newblock arXiv preprint arXiv:2608.06795, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.06795}.
+
+\bibitem[O'Hare(2026)]{ohare-selvedge}
+John~J. O'Hare.
+\newblock Governing model weight files: Identity, declared edits, revision
+  records and a runtime watch, 2026.
+\newblock Selvedge 0.1.1, \url{https://github.com/DreamLab-AI/selvedge}.
+
+\bibitem[Pang et~al.(2026)Pang, Hao, Liu, Luo, Guo, and Wang]{dualsentinel}
+Xiaoyi Pang, Xuanyi Hao, Pengyu Liu, Qi~Luo, Song Guo, and Zhibo Wang.
+\newblock {DualSentinel}: A lightweight framework for detecting targeted
+  attacks in black-box {LLM} via dual entropy lull pattern.
+\newblock arXiv preprint arXiv:2603.01574, 2026.
+\newblock URL \url{https://arxiv.org/abs/2603.01574}.
+
+\bibitem[Puertolas~Merenciano et~al.(2026)Puertolas~Merenciano, Vasyagina, Zhu,
+  Ferrando, and Chaudhary]{lora-weight-detect}
+David Puertolas~Merenciano, Ekaterina Vasyagina, Kevin Zhu, Javier Ferrando,
+  and Maheep Chaudhary.
+\newblock Weight space detection of backdoors in {LoRA} adapters.
+\newblock arXiv preprint arXiv:2602.15195, 2026.
+\newblock URL \url{https://arxiv.org/abs/2602.15195}.
+
+\bibitem[{Qwen Team}(2024)]{qwen25}
+{Qwen Team}.
+\newblock {Qwen2.5} technical report.
+\newblock arXiv preprint arXiv:2412.15115, 2024.
+
+\bibitem[{Qwen Team}(2025)]{qwen3}
+{Qwen Team}.
+\newblock {Qwen3} technical report.
+\newblock arXiv preprint arXiv:2505.09388, 2025.
+
+\bibitem[Sun et~al.(2025)Sun, Cong, Liu, Lin, He, Chen, Han, and
+  Huang]{peftguard}
+Zhen Sun, Tianshuo Cong, Yule Liu, Chenhao Lin, Xinlei He, Rongmao Chen,
+  Xingshuo Han, and Xinyi Huang.
+\newblock {PEFTGuard}: Detecting backdoor attacks against parameter-efficient
+  fine-tuning.
+\newblock In \emph{IEEE Symposium on Security and Privacy (S\&P)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2411.17453}.
+
+\bibitem[Tran et~al.(2018)Tran, Li, and Madry]{spectral-signatures}
+Brandon Tran, Jerry Li, and Aleksander Madry.
+\newblock Spectral signatures in backdoor attacks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2018.
+\newblock URL \url{https://arxiv.org/abs/1811.00636}.
+
+\bibitem[Wilson(1927)]{wilson1927}
+Edwin~B. Wilson.
+\newblock Probable inference, the law of succession, and statistical inference.
+\newblock \emph{Journal of the American Statistical Association}, 22\penalty0
+  (158):\penalty0 209--212, 1927.
+
+\bibitem[Wu and Wang(2021)]{anp}
+Dongxian Wu and Yisen Wang.
+\newblock Adversarial neuron pruning purifies backdoored deep models.
+\newblock arXiv preprint arXiv:2110.14430, 2021.
+\newblock URL \url{https://arxiv.org/abs/2110.14430}.
+
+\bibitem[Zeng et~al.(2026)Zeng, Severi, Bullwinkel, Horvitz, and
+  Papailiopoulos]{zeng-lazarus}
+Yuchen Zeng, Giorgio Severi, Blake Bullwinkel, Eric Horvitz, and Dimitris
+  Papailiopoulos.
+\newblock Lazare, veni foras: Reprogramming dormant neurons to backdoor {AI}
+  agents.
+\newblock arXiv preprint arXiv:2611.15118, 2026.
+
+\bibitem[Zheng et~al.(2022)Zheng, Tang, Li, and Liu]{clp}
+Runkai Zheng, Rongjun Tang, Jianze Li, and Li~Liu.
+\newblock Data-free backdoor removal based on channel lipschitzness.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2208.03111}.
+
+\bibitem[Zhong and Raghunathan(2026)]{watch-weights}
+Ziqian Zhong and Aditi Raghunathan.
+\newblock Watch the weights: Unsupervised monitoring and control of fine-tuned
+  {LLM}s.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2508.00161}.
+
+\bibitem[Zou et~al.(2024)Zou, Phan, Wang, Duenas, Lin, Andriushchenko, Wang,
+  Kolter, Fredrikson, and Hendrycks]{circuit-breakers}
+Andy Zou, Long Phan, Justin Wang, Derek Duenas, Maxwell Lin, Maksym
+  Andriushchenko, Rowan Wang, Zico Kolter, Matt Fredrikson, and Dan Hendrycks.
+\newblock Improving alignment and robustness with circuit breakers.
+\newblock In \emph{Advances in Neural Information Processing Systems 37
+  (NeurIPS 2024)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.04313}.
+
+\end{thebibliography}
