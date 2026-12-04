@@ -275,6 +275,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). A crash, hang or parser disagreement on 
 
 If you use Selvedge in research, please cite it using the metadata in [CITATION.cff](CITATION.cff). GitHub's "Cite this repository" button reads the same file.
 
+Each release is archived on Zenodo. [10.5281/zenodo.24829994](https://doi.org/10.5281/zenodo.24829994) always resolves to the latest release; version 0.1.1 is [10.5281/zenodo.24829995](https://doi.org/10.5281/zenodo.24829995).
+
 ## Licence
 
 Either the [Apache License 2.0](LICENSE-APACHE) or the [MIT License](LICENSE-MIT), at your option.
