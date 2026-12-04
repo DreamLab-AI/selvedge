@@ -1,0 +1,19 @@
+{
+  "title": "Selvedge",
+  "upload_type": "software",
+  "version": "0.1.1",
+  "description": "<p>Selvedge records, verifies, compares, patches, reviews and measures GGUF and safetensors model files.</p>",
+  "creators": [
+    {
+      "name": "O'Hare, John J.",
+      "affiliation": "DreamLab AI Consulting Ltd",
+      "orcid": "0000-0001-5209-7754"
+    }
+  ],
+  "license": "MIT",
+  "notes": "Dual-licensed under MIT or Apache-2.0, at your option. Published on crates.io as the selvedge-* crates, version 0.1.1.",
+  "keywords": ["model governance", "safetensors", "provenance", "audit", "rust"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/DreamLab-AI/selvedge", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

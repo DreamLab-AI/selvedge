@@ -20,7 +20,7 @@ usage() {
 ALLOW=(
     crates docs schema testdata skills scripts .github
     Cargo.toml Cargo.lock deny.toml .gitignore .gitattributes
-    README.md ROADMAP.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CITATION.cff
+    README.md ROADMAP.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CITATION.cff .zenodo.json
 )
 ALLOW_GLOB=('LICENSE-*')
 # The two papers and the Protocol 3 material they cite: the protocol, its aggregate receipts and the
